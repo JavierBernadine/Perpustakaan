@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Katalog Buku')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Katalog Buku</h3>
+ 
+    <form class="row g-2 mb-4" th:action="@{/katalog}" method="get">
+        <div class="col-md-6">
+            <input type="text" name="q" class="form-control" placeholder="Cari judul, penulis, atau kategori" th:value="${q}">
+        </div>
+        <div class="col-md-3">
+            <select name="kategori" class="form-select">
+                <option value="">Semua kategori</option>
+                <option th:each="k : ${daftarKategori}" th:value="${k}" th:text="${k}"
+                        th:selected="${k == kategori}">Kategori</option>
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary" type="submit">Cari</button></div>
+    </form>
+ 
+    <div th:if="${daftarBuku.isEmpty()}" class="alert alert-info">Data tidak ditemukan.</div>
+ 
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <div class="col" th:each="b : ${daftarBuku}">
+            <div class="card h-100 shadow-sm">
+                <img th:if="${b.sampul != null and !b.sampul.isBlank()}" th:src="${b.sampul}"
+                     class="card-img-top sampul" alt="Sampul buku">
+                <div th:unless="${b.sampul != null and !b.sampul.isBlank()}" class="sampul sampul-kosong">Tanpa Sampul</div>
+                <div class="card-body">
+                    <h6 class="card-title" th:text="${b.judul}">Judul</h6>
+                    <p class="small text-muted mb-2" th:text="${b.penulis}">Penulis</p>
+                    <span class="badge text-bg-secondary" th:text="${b.kategori}">Kategori</span>
+                    <span class="badge" th:classappend="${b.stok gt 0} ? 'text-bg-success' : 'text-bg-danger'"
+                          th:text="'Stok: ' + ${b.stok}">Stok</span>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/katalog/{id}(id=${b.id})}">Detail</a>
+                    <th:block th:if="${adalahMahasiswa}">
+                        <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post" class="m-0">
+                            <input type="hidden" name="bukuId" th:value="${b.id}">
+                            <button type="submit" class="btn btn-sm btn-primary" th:disabled="${b.stok lt 1}">Ajukan</button>
+                        </form>
+                        <form th:if="${!favoritIds.contains(b.id)}"
+                              th:action="@{/mahasiswa/favorit/{id}/tambah(id=${b.id})}" method="post" class="m-0">
+                            <input type="hidden" name="kembali" value="/katalog">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Favorit</button>
+                        </form>
+                        <form th:if="${favoritIds.contains(b.id)}"
+                              th:action="@{/mahasiswa/favorit/{id}/hapus(id=${b.id})}" method="post" class="m-0">
+                            <input type="hidden" name="kembali" value="/katalog">
+                            <button type="submit" class="btn btn-sm btn-warning">Favorit</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>

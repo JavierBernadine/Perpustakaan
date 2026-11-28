@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Buku Favorit')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Buku Favorit</h3>
+ 
+    <div th:if="${daftarFavorit.isEmpty()}" class="alert alert-info">
+        Belum ada buku favorit. Tambahkan dari <a th:href="@{/katalog}">katalog buku</a>.
+    </div>
+ 
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <div class="col" th:each="f : ${daftarFavorit}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title" th:text="${f.buku.judul}">Judul</h6>
+                    <p class="small text-muted mb-2" th:text="${f.buku.penulis}">Penulis</p>
+                    <span class="badge text-bg-secondary" th:text="${f.buku.kategori}">Kategori</span>
+                    <span class="badge" th:classappend="${f.buku.stok gt 0} ? 'text-bg-success' : 'text-bg-danger'"
+                          th:text="'Stok: ' + ${f.buku.stok}">Stok</span>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/katalog/{id}(id=${f.buku.id})}">Detail</a>
+                    <form th:action="@{/mahasiswa/favorit/{id}/hapus(id=${f.buku.id})}" method="post" class="m-0">
+                        <input type="hidden" name="kembali" value="/mahasiswa/favorit">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>
