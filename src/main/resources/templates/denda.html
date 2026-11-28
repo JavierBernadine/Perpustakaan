@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Denda')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-1">Daftar Denda</h3>
+    <p class="text-muted" th:unless="${adalahAdmin}">
+        Pembayaran denda dilakukan langsung di perpustakaan dan dicatat oleh Admin.
+    </p>
+ 
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th th:if="${adalahAdmin}">Anggota</th>
+                    <th>Buku</th><th>Jatuh Tempo</th><th>Kembali</th>
+                    <th class="text-end">Hari Terlambat</th><th class="text-end">Nominal</th>
+                    <th>Status</th><th>Tgl Bayar</th>
+                    <th th:if="${adalahAdmin}" class="text-end">Aksi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${daftarDenda}">
+                    <td th:if="${adalahAdmin}" th:text="${d.peminjaman.anggota.namaLengkap}">Nama</td>
+                    <td th:text="${d.peminjaman.buku.judul}">Judul</td>
+                    <td th:text="${#temporals.format(d.peminjaman.tanggalJatuhTempo, 'dd/MM/yyyy')}">08/01/2026</td>
+                    <td th:text="${#temporals.format(d.peminjaman.tanggalKembali, 'dd/MM/yyyy')}">12/01/2026</td>
+                    <td class="text-end" th:text="${d.hariTerlambat}">4</td>
+                    <td class="text-end" th:text="'Rp ' + ${#numbers.formatDecimal(d.nominal, 1, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                    <td><span th:replace="~{fragments/layout :: badgeDenda(${d.status})}"></span></td>
+                    <td th:text="${#temporals.format(d.tanggalBayar, 'dd/MM/yyyy')}">-</td>
+                    <td th:if="${adalahAdmin}" class="text-end">
+                        <form th:if="${d.status.name() == 'BELUM_LUNAS'}"
+                              th:action="@{/admin/denda/{id}/bayar(id=${d.id})}" method="post"
+                              data-konfirmasi="Catat pembayaran denda ini sebagai lunas?">
+                            <button type="submit" class="btn btn-sm btn-success">Catat Pembayaran</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${daftarDenda.isEmpty()}">
+                    <td th:colspan="${adalahAdmin} ? 9 : 7" class="text-center text-muted py-3">Tidak ada data denda.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>

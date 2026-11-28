@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Sirkulasi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Sirkulasi Buku</h3>
+ 
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Pengajuan Menunggu Persetujuan</div>
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                <tr><th>Anggota</th><th>Buku</th><th>Tgl Pengajuan</th><th>Stok</th><th class="text-end">Aksi</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${daftarPengajuan}">
+                    <td><span th:text="${p.anggota.namaLengkap}">Nama</span>
+                        <small class="text-muted d-block" th:text="${p.anggota.username}">NIM</small></td>
+                    <td th:text="${p.buku.judul}">Judul</td>
+                    <td th:text="${#temporals.format(p.tanggalPengajuan, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td th:text="${p.buku.stok}">1</td>
+                    <td class="text-end tabel-aksi">
+                        <form th:action="@{/admin/peminjaman/{id}/setujui(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Setujui</button>
+                        </form>
+                        <form th:action="@{/admin/peminjaman/{id}/tolak(id=${p.id})}" method="post"
+                              data-konfirmasi="Tolak pengajuan ini?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${daftarPengajuan.isEmpty()}">
+                    <td colspan="5" class="text-center text-muted py-3">Tidak ada pengajuan yang menunggu.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+ 
+    <div class="card">
+        <div class="card-header fw-semibold">Sedang Dipinjam</div>
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                <tr><th>Anggota</th><th>Buku</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Catat Pengembalian</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${daftarDipinjam}" th:classappend="${p.terlambat} ? 'table-danger'">
+                    <td><span th:text="${p.anggota.namaLengkap}">Nama</span>
+                        <small class="text-muted d-block" th:text="${p.anggota.username}">NIM</small></td>
+                    <td th:text="${p.buku.judul}">Judul</td>
+                    <td th:text="${#temporals.format(p.tanggalPinjam, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td>
+                        <span th:text="${#temporals.format(p.tanggalJatuhTempo, 'dd/MM/yyyy')}">08/01/2026</span>
+                        <span class="badge text-bg-danger" th:if="${p.terlambat}">Terlambat</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/peminjaman/{id}/kembalikan(id=${p.id})}" method="post" class="d-flex gap-2">
+                            <input type="date" name="tanggalKembali" class="form-control form-control-sm"
+                                   th:value="${hariIni}" th:min="${p.tanggalPinjam}" th:max="${hariIni}" required>
+                            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Catat Kembali</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${daftarDipinjam.isEmpty()}">
+                    <td colspan="5" class="text-center text-muted py-3">Tidak ada buku yang sedang dipinjam.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>
+
