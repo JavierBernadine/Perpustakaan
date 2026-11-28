@@ -1,0 +1,77 @@
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Dashboard Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Dashboard Admin</h3>
+ 
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Jumlah Buku</div>
+            <div class="angka" th:text="${ringkasan.jumlahBuku()}">0</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Jumlah Anggota</div>
+            <div class="angka" th:text="${ringkasan.jumlahAnggota()}">0</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Peminjaman Aktif</div>
+            <div class="angka" th:text="${ringkasan.peminjamanAktif()}">0</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Denda Belum Lunas</div>
+            <div class="angka" th:text="${ringkasan.dendaBelumLunas()}">0</div>
+            <div class="small text-muted"
+                 th:text="'Total Rp ' + ${#numbers.formatDecimal(ringkasan.nominalDendaBelumLunas(), 1, 'POINT', 0, 'COMMA')}">Total</div>
+        </div></div></div>
+    </div>
+ 
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header fw-semibold">Peminjaman Terbaru</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead><tr><th>Anggota</th><th>Buku</th><th>Tanggal</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${ringkasan.terbaru()}">
+                            <td th:text="${p.anggota.namaLengkap}">Nama</td>
+                            <td th:text="${p.buku.judul}">Judul</td>
+                            <td th:text="${#temporals.format(p.tanggalPengajuan, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td><span th:replace="~{fragments/layout :: badgeStatus(${p.status})}"></span></td>
+                        </tr>
+                        <tr th:if="${ringkasan.terbaru().isEmpty()}">
+                            <td colspan="4" class="text-center text-muted">Belum ada data peminjaman.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header fw-semibold text-danger">Melewati Jatuh Tempo</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead><tr><th>Anggota</th><th>Buku</th><th>Jatuh Tempo</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${ringkasan.terlambat()}">
+                            <td th:text="${p.anggota.namaLengkap}">Nama</td>
+                            <td th:text="${p.buku.judul}">Judul</td>
+                            <td class="text-danger" th:text="${#temporals.format(p.tanggalJatuhTempo, 'dd/MM/yyyy')}">01/01/2026</td>
+                        </tr>
+                        <tr th:if="${ringkasan.terlambat().isEmpty()}">
+                            <td colspan="3" class="text-center text-muted">Tidak ada peminjaman yang terlambat.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>

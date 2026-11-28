@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Halo, <span th:text="${penggunaLogin.namaLengkap}">Mahasiswa</span></h3>
+ 
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Peminjaman Aktif</div>
+            <div class="angka" th:text="${ringkasan.aktif().size()}">0</div>
+            <div class="small text-muted" th:text="${ringkasan.pengajuanMenunggu()} + ' pengajuan menunggu persetujuan'">0 pengajuan</div>
+        </div></div></div>
+        <div class="col-md-4"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Jatuh Tempo Terdekat</div>
+            <div class="angka" th:if="${ringkasan.terdekat() != null}"
+                 th:text="${#temporals.format(ringkasan.terdekat().tanggalJatuhTempo, 'dd/MM/yyyy')}">-</div>
+            <div class="angka" th:if="${ringkasan.terdekat() == null}">-</div>
+            <div class="small text-muted" th:if="${ringkasan.terdekat() != null}"
+                 th:text="${ringkasan.terdekat().buku.judul}">Judul</div>
+        </div></div></div>
+        <div class="col-md-4"><div class="card kartu-ringkas"><div class="card-body">
+            <div class="text-muted">Total Denda Belum Lunas</div>
+            <div class="angka" th:classappend="${ringkasan.totalDenda() gt 0} ? 'text-danger'"
+                 th:text="'Rp ' + ${#numbers.formatDecimal(ringkasan.totalDenda(), 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+        </div></div></div>
+    </div>
+ 
+    <div class="card">
+        <div class="card-header fw-semibold">Buku yang Sedang Anda Pinjam</div>
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead><tr><th>Buku</th><th>Tanggal Pinjam</th><th>Jatuh Tempo</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${ringkasan.aktif()}" th:classappend="${p.terlambat} ? 'table-danger'">
+                    <td th:text="${p.buku.judul}">Judul</td>
+                    <td th:text="${#temporals.format(p.tanggalPinjam, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td th:text="${#temporals.format(p.tanggalJatuhTempo, 'dd/MM/yyyy')}">08/01/2026</td>
+                    <td><span class="badge text-bg-danger" th:if="${p.terlambat}">Terlambat</span></td>
+                </tr>
+                <tr th:if="${ringkasan.aktif().isEmpty()}">
+                    <td colspan="4" class="text-center text-muted py-3">
+                        Tidak ada buku yang sedang dipinjam. <a th:href="@{/katalog}">Cari buku</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>
