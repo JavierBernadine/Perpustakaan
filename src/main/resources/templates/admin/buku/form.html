@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head(${judulHalaman})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h3 class="mb-3" th:text="${judulHalaman}">Tambah Buku</h3>
+ 
+    <form th:object="${buku}"
+          th:action="${buku.id == null} ? @{/admin/buku/baru} : @{/admin/buku/{id}/ubah(id=${buku.id})}"
+          method="post" class="card card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="kodeBuku">Kode Buku</label>
+                <input type="text" id="kodeBuku" class="form-control" th:field="*{kodeBuku}"
+                       th:classappend="${#fields.hasErrors('kodeBuku')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{kodeBuku}">Galat</div>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="judul">Judul</label>
+                <input type="text" id="judul" class="form-control" th:field="*{judul}"
+                       th:classappend="${#fields.hasErrors('judul')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{judul}">Galat</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="penulis">Penulis</label>
+                <input type="text" id="penulis" class="form-control" th:field="*{penulis}"
+                       th:classappend="${#fields.hasErrors('penulis')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{penulis}">Galat</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="penerbit">Penerbit</label>
+                <input type="text" id="penerbit" class="form-control" th:field="*{penerbit}"
+                       th:classappend="${#fields.hasErrors('penerbit')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{penerbit}">Galat</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="tahunTerbit">Tahun Terbit</label>
+                <input type="number" id="tahunTerbit" class="form-control" th:field="*{tahunTerbit}"
+                       th:classappend="${#fields.hasErrors('tahunTerbit')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{tahunTerbit}">Galat</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="kategori">Kategori</label>
+                <input type="text" id="kategori" class="form-control" th:field="*{kategori}"
+                       th:classappend="${#fields.hasErrors('kategori')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{kategori}">Galat</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="stok">Jumlah Stok</label>
+                <input type="number" id="stok" class="form-control" th:field="*{stok}"
+                       th:classappend="${#fields.hasErrors('stok')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{stok}">Galat</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="sampul">URL Sampul (opsional)</label>
+                <input type="text" id="sampul" class="form-control" th:field="*{sampul}"
+                       th:classappend="${#fields.hasErrors('sampul')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{sampul}">Galat</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="sinopsis">Sinopsis</label>
+                <textarea id="sinopsis" rows="4" class="form-control" th:field="*{sinopsis}"
+                          th:classappend="${#fields.hasErrors('sinopsis')} ? 'is-invalid'"></textarea>
+                <div class="invalid-feedback" th:errors="*{sinopsis}">Galat</div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/buku}">Batal</a>
+        </div>
+    </form>
+</main>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>
