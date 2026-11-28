@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Profil Saya')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h3 class="mb-3">Profil Saya</h3>
+ 
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <form th:object="${profilForm}" th:action="@{/profil}" method="post" class="card card-body">
+                <h5 class="mb-3">Data Diri</h5>
+                <div class="mb-3">
+                    <label class="form-label">NIM / Username</label>
+                    <input type="text" class="form-control" th:value="${penggunaLogin.username}" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="namaLengkap">Nama Lengkap</label>
+                    <input type="text" id="namaLengkap" class="form-control" th:field="*{namaLengkap}"
+                           th:classappend="${#fields.hasErrors('namaLengkap')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{namaLengkap}">Galat</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="noTelepon">Nomor Telepon</label>
+                    <input type="text" id="noTelepon" class="form-control" th:field="*{noTelepon}"
+                           th:classappend="${#fields.hasErrors('noTelepon')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{noTelepon}">Galat</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="alamat">Alamat</label>
+                    <input type="text" id="alamat" class="form-control" th:field="*{alamat}"
+                           th:classappend="${#fields.hasErrors('alamat')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{alamat}">Galat</div>
+                </div>
+                <button type="submit" class="btn btn-primary align-self-start">Simpan Profil</button>
+            </form>
+        </div>
+ 
+        <div class="col-lg-6">
+            <form th:object="${passwordForm}" th:action="@{/profil/password}" method="post" class="card card-body">
+                <h5 class="mb-3">Ubah Password</h5>
+                <div class="mb-3">
+                    <label class="form-label" for="passwordLama">Password Lama</label>
+                    <input type="password" id="passwordLama" class="form-control" th:field="*{passwordLama}"
+                           autocomplete="current-password"
+                           th:classappend="${#fields.hasErrors('passwordLama')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{passwordLama}">Galat</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="passwordBaru">Password Baru (minimal 8 karakter)</label>
+                    <input type="password" id="passwordBaru" class="form-control" th:field="*{passwordBaru}"
+                           autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('passwordBaru')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{passwordBaru}">Galat</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="konfirmasi">Konfirmasi Password Baru</label>
+                    <input type="password" id="konfirmasi" class="form-control" th:field="*{konfirmasi}"
+                           autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('konfirmasi')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{konfirmasi}">Galat</div>
+                </div>
+                <button type="submit" class="btn btn-warning align-self-start">Ubah Password</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>
