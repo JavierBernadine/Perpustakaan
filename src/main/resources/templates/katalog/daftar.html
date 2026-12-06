@@ -1,65 +1,104 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
-<head th:replace="~{fragments/layout :: head('Katalog Buku')}"></head>
+<head th:replace="~{fragments/komponen :: head('Peminjaman Buku')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container">
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-    <h3 class="mb-3">Katalog Buku</h3>
- 
-    <form class="row g-2 mb-4" th:action="@{/katalog}" method="get">
-        <div class="col-md-6">
-            <input type="text" name="q" class="form-control" placeholder="Cari judul, penulis, atau kategori" th:value="${q}">
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('katalog')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header">
+      <!-- Pencarian dan kategori dikirim ke server (parameter q dan kategori) -->
+      <form th:action="@{/katalog}" method="get" class="form-katalog">
+        <div class="header-search">
+          <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+          <input type="text" name="q" th:value="${q}" placeholder="Cari judul, penulis, atau kategori...">
         </div>
-        <div class="col-md-3">
-            <select name="kategori" class="form-select">
-                <option value="">Semua kategori</option>
-                <option th:each="k : ${daftarKategori}" th:value="${k}" th:text="${k}"
-                        th:selected="${k == kategori}">Kategori</option>
-            </select>
-        </div>
-        <div class="col-auto"><button class="btn btn-primary" type="submit">Cari</button></div>
-    </form>
- 
-    <div th:if="${daftarBuku.isEmpty()}" class="alert alert-info">Data tidak ditemukan.</div>
- 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-        <div class="col" th:each="b : ${daftarBuku}">
-            <div class="card h-100 shadow-sm">
-                <img th:if="${b.sampul != null and !b.sampul.isBlank()}" th:src="${b.sampul}"
-                     class="card-img-top sampul" alt="Sampul buku">
-                <div th:unless="${b.sampul != null and !b.sampul.isBlank()}" class="sampul sampul-kosong">Tanpa Sampul</div>
-                <div class="card-body">
-                    <h6 class="card-title" th:text="${b.judul}">Judul</h6>
-                    <p class="small text-muted mb-2" th:text="${b.penulis}">Penulis</p>
-                    <span class="badge text-bg-secondary" th:text="${b.kategori}">Kategori</span>
-                    <span class="badge" th:classappend="${b.stok gt 0} ? 'text-bg-success' : 'text-bg-danger'"
-                          th:text="'Stok: ' + ${b.stok}">Stok</span>
-                </div>
-                <div class="card-footer bg-white d-flex flex-wrap gap-2">
-                    <a class="btn btn-sm btn-outline-primary" th:href="@{/katalog/{id}(id=${b.id})}">Detail</a>
-                    <th:block th:if="${adalahMahasiswa}">
-                        <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post" class="m-0">
-                            <input type="hidden" name="bukuId" th:value="${b.id}">
-                            <button type="submit" class="btn btn-sm btn-primary" th:disabled="${b.stok lt 1}">Ajukan</button>
-                        </form>
-                        <form th:if="${!favoritIds.contains(b.id)}"
-                              th:action="@{/mahasiswa/favorit/{id}/tambah(id=${b.id})}" method="post" class="m-0">
-                            <input type="hidden" name="kembali" value="/katalog">
-                            <button type="submit" class="btn btn-sm btn-outline-warning">Favorit</button>
-                        </form>
-                        <form th:if="${favoritIds.contains(b.id)}"
-                              th:action="@{/mahasiswa/favorit/{id}/hapus(id=${b.id})}" method="post" class="m-0">
-                            <input type="hidden" name="kembali" value="/katalog">
-                            <button type="submit" class="btn btn-sm btn-warning">Favorit</button>
-                        </form>
-                    </th:block>
-                </div>
+        <select name="kategori" class="select-filter" data-auto-submit>
+          <option value="">Semua Kategori</option>
+          <option th:each="k : ${daftarKategori}" th:value="${k}" th:text="${k}"
+                  th:selected="${k == kategori}">Kategori</option>
+        </select>
+      </form>
+
+      <div class="header-actions">
+        <!-- Keranjang belum ada backend: tombol tetap ada tanpa fungsi -->
+        <button type="button" class="btn-cart-nav" th:if="${adalahMahasiswa}" data-belum-aktif title="Fitur belum tersedia">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Keranjang Peminjaman</span>
+        </button>
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="card-section-header">
+        <h3 class="section-title">Rekomendasi Buku Tersedia</h3>
+      </div>
+
+      <div class="catalog-list">
+        <div class="catalog-item-card" th:each="b : ${daftarBuku}">
+          <div class="book-card-left">
+            <div th:replace="~{fragments/komponen :: sampul(${b})}"></div>
+            <div class="book-info-texts">
+              <h4 class="book-title" th:text="${b.judul}">Judul Buku</h4>
+              <span class="book-author" th:text="${b.penulis}">Penulis</span>
+              <div class="meta-buku">
+                <span class="pill-kategori" th:text="${b.kategori}">Kategori</span>
+                <span class="teks-kecil">Stok: <span th:text="${b.stok}">0</span></span>
+              </div>
             </div>
+          </div>
+
+          <div class="catalog-actions">
+            <a th:href="@{/katalog/{id}(id=${b.id})}" class="btn-detail">Detail</a>
+
+            <th:block th:if="${adalahMahasiswa}">
+              <!-- Keranjang belum ada backend: tombol tetap ada tanpa fungsi -->
+              <button type="button" class="btn-outline" data-belum-aktif title="Fitur belum tersedia">
+                <span>+</span> Tambahkan ke Keranjang
+              </button>
+
+              <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post">
+                <input type="hidden" name="bukuId" th:value="${b.id}">
+                <button type="submit" class="btn-primary-green" th:disabled="${b.stok lt 1}">
+                  <span>+</span> Ajukan Peminjaman
+                </button>
+              </form>
+
+              <form th:if="${!favoritIds.contains(b.id)}"
+                    th:action="@{/mahasiswa/favorit/{id}/tambah(id=${b.id})}" method="post">
+                <input type="hidden" name="kembali" value="/katalog">
+                <button type="submit" class="btn-bookmark" title="Tambah ke favorit">
+                  <svg th:replace="~{fragments/komponen :: ikonBookmark}"></svg>
+                </button>
+              </form>
+              <form th:if="${favoritIds.contains(b.id)}"
+                    th:action="@{/mahasiswa/favorit/{id}/hapus(id=${b.id})}" method="post">
+                <input type="hidden" name="kembali" value="/katalog">
+                <button type="submit" class="btn-bookmark bookmarked" title="Hapus dari favorit">
+                  <svg th:replace="~{fragments/komponen :: ikonBookmark}"></svg>
+                </button>
+              </form>
+            </th:block>
+          </div>
         </div>
-    </div>
-</main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
-<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+
+        <p class="kosong" th:if="${daftarBuku.isEmpty()}">Buku tidak ditemukan.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
 </body>
 </html>

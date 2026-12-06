@@ -1,60 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
-<head th:replace="~{fragments/layout :: head('Detail Buku')}"></head>
+<head th:replace="~{fragments/komponen :: head(${buku.judul})}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container">
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-    <a class="btn btn-sm btn-outline-secondary mb-3" th:href="@{/katalog}">&laquo; Kembali ke katalog</a>
- 
-    <div class="card">
-        <div class="card-body">
-            <div class="row g-4">
-                <div class="col-md-3">
-                    <img th:if="${buku.sampul != null and !buku.sampul.isBlank()}" th:src="${buku.sampul}"
-                         class="img-fluid rounded" alt="Sampul buku">
-                    <div th:unless="${buku.sampul != null and !buku.sampul.isBlank()}"
-                         class="sampul sampul-kosong rounded">Tanpa Sampul</div>
-                </div>
-                <div class="col-md-9">
-                    <h3 th:text="${buku.judul}">Judul</h3>
-                    <dl class="row mb-3">
-                        <dt class="col-sm-3">Kode Buku</dt><dd class="col-sm-9" th:text="${buku.kodeBuku}">BK-001</dd>
-                        <dt class="col-sm-3">Penulis</dt><dd class="col-sm-9" th:text="${buku.penulis}">Penulis</dd>
-                        <dt class="col-sm-3">Penerbit</dt><dd class="col-sm-9" th:text="${buku.penerbit}">Penerbit</dd>
-                        <dt class="col-sm-3">Tahun Terbit</dt><dd class="col-sm-9" th:text="${buku.tahunTerbit}">2026</dd>
-                        <dt class="col-sm-3">Kategori</dt><dd class="col-sm-9" th:text="${buku.kategori}">Kategori</dd>
-                        <dt class="col-sm-3">Stok Tersedia</dt>
-                        <dd class="col-sm-9">
-                            <span class="badge" th:classappend="${buku.stok gt 0} ? 'text-bg-success' : 'text-bg-danger'"
-                                  th:text="${buku.stok}">1</span>
-                        </dd>
-                    </dl>
-                    <h6>Sinopsis</h6>
-                    <p th:text="${buku.sinopsis != null and !buku.sinopsis.isBlank()} ? ${buku.sinopsis} : 'Belum ada sinopsis.'">Sinopsis</p>
- 
-                    <div class="d-flex gap-2" th:if="${adalahMahasiswa}">
-                        <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post">
-                            <input type="hidden" name="bukuId" th:value="${buku.id}">
-                            <button type="submit" class="btn btn-primary" th:disabled="${buku.stok lt 1}">Ajukan Peminjaman</button>
-                        </form>
-                        <form th:if="${!favoritIds.contains(buku.id)}"
-                              th:action="@{/mahasiswa/favorit/{id}/tambah(id=${buku.id})}" method="post">
-                            <input type="hidden" name="kembali" th:value="'/katalog/' + ${buku.id}">
-                            <button type="submit" class="btn btn-outline-warning">Tambah ke Favorit</button>
-                        </form>
-                        <form th:if="${favoritIds.contains(buku.id)}"
-                              th:action="@{/mahasiswa/favorit/{id}/hapus(id=${buku.id})}" method="post">
-                            <input type="hidden" name="kembali" th:value="'/katalog/' + ${buku.id}">
-                            <button type="submit" class="btn btn-warning">Hapus dari Favorit</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('katalog')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="detail-buku">
+        <div class="sampul-besar">
+          <img th:if="${buku.sampul != null and !buku.sampul.isBlank()}" th:src="${buku.sampul}" th:alt="${buku.judul}">
+          <span th:unless="${buku.sampul != null and !buku.sampul.isBlank()}" class="thumb-kosong">Tanpa Sampul</span>
         </div>
-    </div>
-</main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
-<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+
+        <div>
+          <h3 class="section-title" style="font-size: 22px;" th:text="${buku.judul}">Judul Buku</h3>
+          <span class="pill-kategori" th:text="${buku.kategori}">Kategori</span>
+
+          <dl class="daftar-detail">
+            <dt>Penulis</dt>        <dd th:text="${buku.penulis}">Penulis</dd>
+            <dt>Penerbit</dt>       <dd th:text="${buku.penerbit} ?: '-'">Penerbit</dd>
+            <dt>Tahun Terbit</dt>   <dd th:text="${buku.tahunTerbit} ?: '-'">2024</dd>
+            <dt>Kode Buku</dt>      <dd th:text="${buku.kodeBuku}">BK-001</dd>
+            <dt>Stok Tersedia</dt>  <dd th:text="${buku.stok}">0</dd>
+          </dl>
+
+          <p style="font-size: 14px; color: #475569; line-height: 1.6;"
+             th:text="${buku.sinopsis} ?: 'Sinopsis belum tersedia.'">Sinopsis</p>
+
+          <div class="baris-tombol">
+            <a th:href="@{/katalog}" class="btn-outline">Kembali</a>
+
+            <th:block th:if="${adalahMahasiswa}">
+              <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post">
+                <input type="hidden" name="bukuId" th:value="${buku.id}">
+                <button type="submit" class="btn-primary-green" th:disabled="${buku.stok lt 1}">
+                  <span>+</span> Ajukan Peminjaman
+                </button>
+              </form>
+
+              <form th:if="${!favoritIds.contains(buku.id)}"
+                    th:action="@{/mahasiswa/favorit/{id}/tambah(id=${buku.id})}" method="post">
+                <input type="hidden" name="kembali" th:value="'/katalog/' + ${buku.id}">
+                <button type="submit" class="btn-outline">Tambah ke Favorit</button>
+              </form>
+              <form th:if="${favoritIds.contains(buku.id)}"
+                    th:action="@{/mahasiswa/favorit/{id}/hapus(id=${buku.id})}" method="post">
+                <input type="hidden" name="kembali" th:value="'/katalog/' + ${buku.id}">
+                <button type="submit" class="btn-outline">Hapus dari Favorit</button>
+              </form>
+            </th:block>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
 </body>
 </html>

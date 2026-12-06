@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Riwayat Peminjaman')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('riwayat')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="table-toolbar">
+        <h3 class="section-title" th:text="${adalahAdmin} ? 'Riwayat Peminjaman' : 'Aktivitas Terbaru'">Riwayat Peminjaman</h3>
+      </div>
+
+      <!-- Filter dikirim ke server: status, dari, sampai -->
+      <form th:action="${adalahAdmin} ? @{/admin/riwayat} : @{/mahasiswa/riwayat}" method="get"
+            class="form-grid-2" style="grid-template-columns: 1fr 1fr 1fr auto; align-items: end; margin-bottom: 18px;">
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-control">
+            <option value="">Semua Status</option>
+            <option th:each="s : ${daftarStatus}" th:value="${s}" th:text="${s.label}"
+                    th:selected="${status != null and status == s}">Status</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dari">Dari Tanggal</label>
+          <input type="date" id="dari" name="dari" class="form-control" th:value="${dari}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sampai">Sampai Tanggal</label>
+          <input type="date" id="sampai" name="sampai" class="form-control" th:value="${sampai}">
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary-green">Terapkan</button>
+        </div>
+      </form>
+
+      <!-- ===== Mahasiswa: daftar aktivitas ===== -->
+      <div class="activity-stack" style="gap: 18px;" th:if="${adalahMahasiswa}">
+        <div class="activity-row" style="padding: 10px 0; border-bottom: 1px solid #f1f5f9;" th:each="p : ${riwayat}">
+          <div class="activity-row-left">
+            <div th:replace="~{fragments/komponen :: sampul(${p.buku})}"></div>
+            <div class="activity-details">
+              <span class="activity-title" style="font-size: 14px;"
+                    th:text="${p.status.name() == 'DIAJUKAN'} ? 'Pengajuan menunggu persetujuan'
+                           : (${p.status.name() == 'DITOLAK'} ? 'Pengajuan ditolak'
+                           : (${p.status.name() == 'DIPINJAM'} ? 'Sedang dipinjam'
+                           : (${p.status.name() == 'DIKEMBALIKAN'} ? 'Buku dikembalikan' : 'Pengajuan disetujui')))">Peminjaman berhasil</span>
+              <span class="activity-desc" style="font-size: 12px; margin-top: 2px;" th:text="${p.buku.judul}">Judul Buku</span>
+            </div>
+          </div>
+          <span class="activity-time">
+            <span th:replace="~{fragments/komponen :: tgl(${p.tanggalPengajuan})}">-</span>
+          </span>
+        </div>
+        <p class="kosong" th:if="${riwayat.isEmpty()}">Belum ada riwayat peminjaman.</p>
+      </div>
+
+      <!-- ===== Admin: tabel riwayat ===== -->
+      <div class="table-responsive" th:unless="${adalahMahasiswa}">
+        <table class="custom-data-table">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Diajukan</th>
+              <th>Dipinjam</th>
+              <th>Jatuh Tempo</th>
+              <th>Dikembalikan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, st : ${riwayat}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <strong style="color: #0f172a;" th:text="${p.anggota.namaLengkap}">Nama Anggota</strong>
+                <div class="teks-kecil">NIM <span th:text="${p.anggota.username}">0000000000</span></div>
+              </td>
+              <td th:text="${p.buku.judul}">Judul Buku</td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${p.tanggalPengajuan})}">-</span></td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${p.tanggalPinjam})}">-</span></td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span></td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${p.tanggalKembali})}">-</span></td>
+              <td><span th:replace="~{fragments/komponen :: badgeStatus(${p.status})}">Status</span></td>
+            </tr>
+            <tr th:if="${riwayat.isEmpty()}">
+              <td colspan="8" class="kosong">Belum ada riwayat peminjaman.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
+

@@ -11,15 +11,19 @@ public class AuthController {
  
     @GetMapping("/")
     public String beranda() {
-        return "beranda";
+        return "index";
     }
  
     @GetMapping("/login")
     public String login() {
-        return "login1";
+        return "login";
     }
  
-   
+   @GetMapping("/asd")
+    public String login1() {
+        return "login1";
+    }
+
     @GetMapping("/dashboard")
     public String dashboard(Authentication authentication) {
         return Keamanan.isAdmin(authentication)

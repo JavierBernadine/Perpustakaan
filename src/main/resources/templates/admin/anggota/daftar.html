@@ -1,60 +1,88 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
-<head th:replace="~{fragments/layout :: head('Data Anggota')}"></head>
+<head th:replace="~{fragments/komponen :: head('List Anggota')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container">
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Data Anggota</h3>
-        <a class="btn btn-primary" th:href="@{/admin/anggota/baru}">+ Tambah Anggota</a>
-    </div>
- 
-    <form class="row g-2 mb-3" th:action="@{/admin/anggota}" method="get">
-        <div class="col-sm-8 col-md-6">
-            <input type="text" name="q" class="form-control" placeholder="Cari NIM atau nama" th:value="${q}">
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('anggota')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <h3 class="section-title">List Anggota</h3>
+          <a th:href="@{/admin/anggota/baru}" class="btn-primary-green"><span>+</span> Tambah Anggota</a>
         </div>
-        <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Cari</button></div>
-    </form>
- 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="table-light">
-                <tr><th>NIM</th><th>Nama</th><th>Program Studi</th><th>Angkatan</th><th>Telepon</th><th>Status</th><th class="text-end">Aksi</th></tr>
-                </thead>
-                <tbody>
-                <tr th:each="a : ${daftarAnggota}">
-                    <td th:text="${a.username}">NIM</td>
-                    <td th:text="${a.namaLengkap}">Nama</td>
-                    <td th:text="${a.programStudi}">Prodi</td>
-                    <td th:text="${a.angkatan}">2025</td>
-                    <td th:text="${a.noTelepon}">0812</td>
-                    <td>
-                        <span class="badge" th:text="${a.status.label}"
-                              th:classappend="${a.status.name() == 'AKTIF'} ? 'text-bg-success' : 'text-bg-secondary'">Aktif</span>
-                    </td>
-                    <td class="text-end tabel-aksi">
-                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/anggota/{id}/ubah(id=${a.id})}">Ubah</a>
-                        <form th:action="@{/admin/anggota/{id}/status(id=${a.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-warning"
-                                    th:text="${a.status.name() == 'AKTIF'} ? 'Nonaktifkan' : 'Aktifkan'">Nonaktifkan</button>
-                        </form>
-                        <form th:action="@{/admin/anggota/{id}/hapus(id=${a.id})}" method="post"
-                              data-konfirmasi="Hapus anggota ini?">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-                <tr th:if="${daftarAnggota.isEmpty()}">
-                    <td colspan="7" class="text-center text-muted py-3">Data tidak ditemukan.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</main>
-<footer th:replace="~{fragments/layout :: footer}"></footer>
-<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+
+        <form th:action="@{/admin/anggota}" method="get" class="header-search cari-toolbar">
+          <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+          <input type="text" name="q" th:value="${q}" placeholder="Cari NIM atau nama anggota...">
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table" id="tabelAnggota">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Nomor Induk Mahasiswa</th>
+              <th>Program Studi</th>
+              <th>Angkatan</th>
+              <th>Telepon</th>
+              <th>Status</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="a, st : ${daftarAnggota}">
+              <td th:text="${st.count}">1</td>
+              <td><strong style="color: #0f172a;" th:text="${a.namaLengkap}">Nama Anggota</strong></td>
+              <td th:text="${a.username}">0000000000</td>
+              <td th:text="${a.programStudi} ?: '-'">Program Studi</td>
+              <td th:text="${a.angkatan} ?: '-'">2025</td>
+              <td th:text="${a.noTelepon} ?: '-'">0812</td>
+              <td>
+                <span class="status-pill" th:text="${a.status.label}"
+                      th:classappend="${a.status.name() == 'AKTIF'} ? 'pill-green' : 'pill-abu'">Aktif</span>
+              </td>
+              <td>
+                <div class="aksi-tabel">
+                  <a th:href="@{/admin/anggota/{id}/ubah(id=${a.id})}" class="btn-outline btn-kecil">Ubah</a>
+                  <form th:action="@{/admin/anggota/{id}/status(id=${a.id})}" method="post">
+                    <button type="submit" class="btn-outline btn-kecil"
+                            th:text="${a.status.name() == 'AKTIF'} ? 'Nonaktifkan' : 'Aktifkan'">Nonaktifkan</button>
+                  </form>
+                  <form th:action="@{/admin/anggota/{id}/hapus(id=${a.id})}" method="post"
+                        data-konfirmasi="Hapus anggota ini?">
+                    <button type="submit" class="btn-outline btn-kecil btn-hapus">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${daftarAnggota.isEmpty()}">
+              <td colspan="8" class="kosong">Data tidak ditemukan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:replace="~{fragments/komponen :: paginasi}"></div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
 </body>
 </html>

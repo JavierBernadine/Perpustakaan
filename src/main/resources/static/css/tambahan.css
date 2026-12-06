@@ -1,0 +1,90 @@
+/* ==========================================================================
+   TAMBAHAN.CSS - gaya tambahan untuk halaman Thymeleaf
+   Letakkan di: src/main/resources/static/css/tambahan.css
+   Tidak mengubah style.css, dasbboard.css, auth.css, maupun home.css.
+   ========================================================================== */
+
+/* ---------- Header & teks bantu ---------- */
+.top-header-polos { background: transparent; border: none; box-shadow: none; padding: 0 0 20px 0; margin-bottom: 10px; }
+.judul-besar { font-size: 26px; }
+.header-actions .btn-logout { background: #ffffff; display: inline-block; }
+.header-actions .user-badge-header { color: inherit; }
+.form-inline { display: inline-block; margin: 0; }
+.teks-tebal { font-weight: 600; color: #1e293b; }
+.teks-kecil { font-size: 11px; color: #64748b; }
+.teks-redup { color: #64748b; }
+.teks-telat { color: #b91c1c; font-weight: 700; }
+.teks-tengah { text-align: center; }
+.kolom-no { width: 60px; }
+.kosong { text-align: center; color: #94a3b8; padding: 18px 0; }
+
+/* ---------- Pesan sukses / galat ---------- */
+.pesan { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+.pesan-sukses { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.pesan-galat { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+/* ---------- Pill status tambahan ---------- */
+.status-pill.pill-blue { background-color: #dbeafe; color: #1d4ed8; }
+.status-pill.pill-abu { background-color: #e2e8f0; color: #475569; }
+.pill-kategori { background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 11px; }
+
+/* ---------- Sampul buku ---------- */
+.thumb-kosong { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #e2e8f0; color: #64748b; font-size: 11px; font-weight: 600; }
+
+/* ---------- Tombol & aksi tabel ---------- */
+a.btn-detail, a.btn-primary-green, a.btn-outline, a.btn-danger-pill { display: inline-flex; align-items: center; justify-content: center; }
+.btn-kecil { padding: 5px 12px; font-size: 12px; }
+.btn-hapus { color: #dc2626; border-color: #fca5a5; }
+.aksi-tabel { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.aksi-tabel form { margin: 0; }
+.cari-toolbar { margin: 0; max-width: 280px; }
+.nav-item-nonaktif { cursor: not-allowed; opacity: 0.55; }
+[data-belum-aktif] { cursor: not-allowed; }
+
+/* ---------- Toolbar pencarian server-side ---------- */
+.form-katalog { display: flex; align-items: center; gap: 12px; flex: 1; max-width: 640px; }
+.form-katalog .header-search { margin: 0; flex: 1; }
+
+/* ---------- Kartu statistik 4 kolom ---------- */
+.stats-row-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 992px) { .stats-row-4 { grid-template-columns: 1fr; } }
+
+/* ---------- Form di dalam area utama ---------- */
+.main-wrapper .form-group { margin-bottom: 16px; }
+.main-wrapper .form-label { display: block; font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 6px; }
+.main-wrapper .form-control { width: 100%; padding: 10px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #1e293b; }
+.main-wrapper .form-control:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(29, 104, 216, 0.1); }
+.main-wrapper .form-control[readonly] { background: #f1f5f9; color: #64748b; }
+.main-wrapper .form-control.is-invalid { border-color: #dc2626; }
+.pesan-field { color: #b91c1c; font-size: 12px; margin-top: 4px; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.form-grid-2 .span-2 { grid-column: span 2; }
+.form-aksi { display: flex; gap: 12px; margin-top: 8px; }
+@media (max-width: 768px) { .form-grid-2 { grid-template-columns: 1fr; } .form-grid-2 .span-2 { grid-column: span 1; } }
+
+/* ---------- Detail buku & profil ---------- */
+.detail-buku { display: grid; grid-template-columns: 220px 1fr; gap: 28px; }
+.detail-buku .sampul-besar { width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #e2e8f0; }
+.detail-buku .sampul-besar img { width: 100%; height: 100%; object-fit: cover; }
+.daftar-detail { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 16px 0; font-size: 14px; }
+.daftar-detail dt { color: #64748b; font-weight: 600; }
+.daftar-detail dd { margin: 0; color: #1e293b; }
+.baris-tombol { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.grid-profil { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 992px) { .detail-buku, .grid-profil { grid-template-columns: 1fr; } }
+
+/* ---------- Daftar katalog / favorit ---------- */
+.catalog-actions form { margin: 0; }
+.catalog-actions .btn-primary-green[disabled] { background: #94a3b8; cursor: not-allowed; }
+.book-info-texts .meta-buku { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.btn-bookmark.bookmarked { background: #dbeafe; }
+
+/* ---------- Modal ---------- */
+.modal-lebar { max-width: 600px; padding: 32px; }
+.judul-modal { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+.judul-modal.judul-tengah { font-size: 26px; text-align: center; margin-bottom: 8px; }
+.modal-aksi { display: flex; justify-content: flex-end; gap: 12px; margin-top: 14px; }
+
+/* ---------- Halaman login / sign up ---------- */
+.auth-page .pesan { margin: 0 0 14px 0; }
+.auth-links a[data-belum-aktif] { cursor: not-allowed; }
