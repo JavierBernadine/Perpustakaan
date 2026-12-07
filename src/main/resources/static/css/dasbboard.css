@@ -1,4 +1,11 @@
+/* ==========================================================================
+   DASHBOARD CSS STYLESHEET
+   Mahasiswa & Admin Modules, Interactive Components, Cards & Tables
+   ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. MAHASISWA DASHBOARD GRID
+   -------------------------------------------------------------------------- */
 .dashboard-grid-2col {
   display: grid;
   grid-template-columns: 1.6fr 1.1fr;
@@ -45,7 +52,7 @@
   border-color: #fecdd3;
 }
 
-.book-item-card.status-warning {
+.book-item-card {
   background-color: #fffbeb;
   border-color: #fef3c7;
 }
@@ -175,35 +182,10 @@
   background-color: var(--primary-blue-hover);
 }
 
-/* --------------------------------------------------------------------------
-   2. REKOMENDASI & AKTIVITAS WIDGETS
-   -------------------------------------------------------------------------- */
-.recommend-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.recommend-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #edf2f7;
-  background-color: #ffffff;
-  transition: all 0.15s;
-}
 
 .recommend-item:hover {
   border-color: #cbd5e1;
   background-color: #f8fafc;
-}
-
-.recommend-item-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .btn-bookmark {
@@ -255,16 +237,6 @@
   gap: 14px;
 }
 
-.activity-icon-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .activity-icon-badge svg {
   width: 18px;
   height: 18px;
@@ -273,17 +245,17 @@
   fill: none;
 }
 
-.activity-icon-badge.icon-check {
+.activity-icon-badge {
   background-color: #dcfce7;
   color: #16a34a;
 }
 
-.activity-icon-badge.icon-favorite {
+.activity-icon-badge {
   background-color: #eff6ff;
   color: #2563eb;
 }
 
-.activity-icon-badge.icon-return {
+.activity-icon-badge {
   background-color: #f3e8ff;
   color: #9333ea;
 }
@@ -478,15 +450,6 @@
   background-color: #f8fafc;
 }
 
-/* Skeleton Placeholder Bar */
-.skeleton-bar {
-  display: block;
-  height: 14px;
-  background: #e2e8f0;
-  border-radius: 6px;
-  width: 90%;
-  animation: pulse 1.5s infinite ease-in-out;
-}
 
 @keyframes pulse {
   0% { opacity: 0.6; }

@@ -1,4 +1,7 @@
-
+/* ==========================================================================
+   PERPUSTAKAAN UNIVERSITAS - GLOBAL CSS STYLESHEET
+   Design Fidelity & Interactive Prototype Styles
+   ========================================================================== */
 
 :root {
   /* Color Palette - Exactly from UI/UX Specs */
@@ -163,17 +166,6 @@ input, select, textarea {
 .nav-item.active svg {
   opacity: 1;
   stroke: #ffffff;
-}
-
-.badge-count {
-  background-color: #e53935;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 12px;
-  padding: 2px 7px;
-  min-width: 20px;
-  text-align: center;
 }
 
 /* Sidebar User Footer */
@@ -468,14 +460,6 @@ input, select, textarea {
   font-weight: 500;
 }
 
-.stat-placeholder-bar {
-  width: 80px;
-  height: 18px;
-  background: #e2e8f0;
-  border-radius: 4px;
-  margin: 4px 0 2px 0;
-}
-
 .stat-val {
   font-size: 18px;
   font-weight: 700;
@@ -487,15 +471,6 @@ input, select, textarea {
   color: #94a3b8;
 }
 
-/* Buttons */
-.btn-primary-blue {
-  background-color: var(--primary-blue);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 13px;
-  padding: 8px 18px;
-  border-radius: 6px;
-}
 
 .btn-primary-blue:hover {
   background-color: var(--primary-blue-hover);
@@ -632,7 +607,7 @@ input, select, textarea {
   opacity: 1;
 }
 
-.toast-box.success {
+.toast-box {
   background-color: #15803d;
 }
 
