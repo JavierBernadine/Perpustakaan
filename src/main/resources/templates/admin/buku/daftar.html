@@ -26,7 +26,7 @@
 
         <div class="table-toolbar-right">
           <!-- Pencarian dikirim ke server (parameter q) -->
-          <form th:action="@{/admin/buku}" method="get" class="header-search cari-toolbar">
+          <form th:action="@{/admin/buku}" method="get" class="header-search cari-toolbar" data-live-search>
             <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
             <input type="text" name="q" th:value="${q}" placeholder="Cari judul, penulis, atau kategori">
           </form>

@@ -22,7 +22,7 @@
 
       <form th:object="${buku}"
             th:action="${buku.id == null} ? @{/admin/buku/baru} : @{/admin/buku/{id}/ubah(id=${buku.id})}"
-            method="post">
+            method="post" enctype="multipart/form-data">
         <div class="form-grid-2">
 
           <div class="form-group">
@@ -75,11 +75,19 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="sampul">URL Sampul (opsional)</label>
-            <input type="text" id="sampul" class="form-control" th:field="*{sampul}"
-                   placeholder="Contoh: /img/book-clean-code.png"
+            <label class="form-label" for="berkasSampul">Gambar Sampul (opsional)</label>
+            <input type="file" id="berkasSampul" name="berkasSampul" class="form-control"
+                   accept="image/png,image/jpeg"
                    th:classappend="${#fields.hasErrors('sampul')} ? 'is-invalid'">
+            <div class="teks-redup" style="font-size: 12px; margin-top: 4px;">
+              Format JPG atau PNG, maksimal 2 MB.
+              <span th:if="${buku.sampul != null and !buku.sampul.isBlank()}">Kosongkan bila tidak ingin mengganti sampul.</span>
+            </div>
             <div class="pesan-field" th:if="${#fields.hasErrors('sampul')}" th:errors="*{sampul}">Galat</div>
+            <div id="pratinjauSampul" style="margin-top: 10px;">
+              <img th:if="${buku.sampul != null and !buku.sampul.isBlank()}" th:src="${buku.sampul}" alt="Sampul saat ini"
+                   style="width: 120px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1;">
+            </div>
           </div>
 
           <div class="form-group span-2">
@@ -102,5 +110,28 @@
 </div>
 
 <th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+<script>
+  // Pratinjau gambar yang baru dipilih + pemeriksaan ukuran sebelum dikirim
+  (function () {
+    var input = document.getElementById('berkasSampul');
+    var kotak = document.getElementById('pratinjauSampul');
+    if (!input || !kotak) return;
+    input.addEventListener('change', function () {
+      var f = input.files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) {
+        alert('Ukuran gambar maksimal 2 MB.');
+        input.value = '';
+        return;
+      }
+      kotak.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.alt = 'Pratinjau sampul';
+      img.style.cssText = 'width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;';
+      kotak.appendChild(img);
+    });
+  })();
+</script>
 </body>
 </html>
