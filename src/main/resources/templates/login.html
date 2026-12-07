@@ -16,7 +16,7 @@
         </div>
                 <div class="pesan pesan-sukses" th:if="${sukses}" th:text="${sukses}"></div>
 
-        <!-- Nama field wajib username dan password (default Spring Security) -->
+     
         <form th:action="@{/login}" method="post" id="loginForm">
           <div class="form-group">
             <label class="form-label" for="username">Username or Email</label>
@@ -35,7 +35,7 @@
           <div class="auth-links">
       
                         <a th:href="@{/lupa-password}">Lupa kata sandi?</a>
-            <a href="#" data-belum-aktif>Sign Up?</a>
+            <a th:href="@{/signup/mahasiswa}">Sign Up?</a>
           </div>
         </form>
       </div>
@@ -50,4 +50,3 @@
   <th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
 </body>
 </html>
-
