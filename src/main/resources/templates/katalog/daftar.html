@@ -23,8 +23,7 @@
       </form>
 
       <div class="header-actions">
-        <!-- Keranjang belum ada backend: tombol tetap ada tanpa fungsi -->
-        <button type="button" class="btn-cart-nav" th:if="${adalahMahasiswa}" data-belum-aktif title="Fitur belum tersedia">
+        <a th:href="@{/mahasiswa/keranjang}" class="btn-cart-nav" th:if="${adalahMahasiswa}">
           <svg viewBox="0 0 24 24">
             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1"></rect>
@@ -32,7 +31,7 @@
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
           </svg>
           <span>Keranjang Peminjaman</span>
-        </button>
+        </a>
         <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
       </div>
     </header>
@@ -62,10 +61,10 @@
             <a th:href="@{/katalog/{id}(id=${b.id})}" class="btn-detail">Detail</a>
 
             <th:block th:if="${adalahMahasiswa}">
-              <!-- Keranjang belum ada backend: tombol tetap ada tanpa fungsi -->
-              <button type="button" class="btn-outline" data-belum-aktif title="Fitur belum tersedia">
-                <span>+</span> Tambahkan ke Keranjang
-              </button>
+              <form th:action="@{/mahasiswa/keranjang/{id}/tambah(id=${b.id})}" method="post">
+  <input type="hidden" name="kembali" value="/katalog">
+  <button type="submit" class="btn-outline"><span>+</span> Tambahkan ke Keranjang</button>
+</form>
 
               <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post">
                 <input type="hidden" name="bukuId" th:value="${b.id}">
