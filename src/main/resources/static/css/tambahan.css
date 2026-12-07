@@ -1,3 +1,10 @@
+/* ==========================================================================
+   TAMBAHAN.CSS - gaya tambahan untuk halaman Thymeleaf
+   Letakkan di: src/main/resources/static/css/tambahan.css
+   Tidak mengubah style.css, dasbboard.css, auth.css, maupun home.css.
+   ========================================================================== */
+
+/* ---------- Header & teks bantu ---------- */
 .top-header-polos { background: transparent; border: none; box-shadow: none; padding: 0 0 20px 0; margin-bottom: 10px; }
 .judul-besar { font-size: 26px; }
 .header-actions .btn-logout { background: #ffffff; display: inline-block; }
