@@ -1,7 +1,9 @@
 {
   "services": {
     "web": {
-      "entrypoint": "Dockerfile.vercel"
+      "runtime": "container",
+      "root": ".",
+      "entrypoint": "Dockerfile"
     }
   },
   "rewrites": [
