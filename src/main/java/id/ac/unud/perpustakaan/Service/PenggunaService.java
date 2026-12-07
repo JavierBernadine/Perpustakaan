@@ -152,6 +152,7 @@ public class PenggunaService {
             throw new BisnisException(galatUmum);
         }
         Pengguna p = penggunaRepository.findByUsername(username.trim()).orElse(null);
+        // hanya anggota (mahasiswa); admin menghubungi pengelola sistem
         if (p == null || p.getPeran() != Peran.MAHASISWA || p.getNoTelepon() == null
                 || !p.getNoTelepon().replaceAll("\\D", "").equals(noTelepon.replaceAll("\\D", ""))) {
             throw new BisnisException(galatUmum);
