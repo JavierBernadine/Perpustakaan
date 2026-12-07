@@ -15,3 +15,5 @@ COPY --from=build /app/target/*.jar app.jar
 ENV JAVA_TOOL_OPTIONS="-Xmx300m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 EXPOSE 10000
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-10000} -jar app.jar"]
+COPY --from=build /app/target/*.jar app.jar
+COPY uploads ./uploads
