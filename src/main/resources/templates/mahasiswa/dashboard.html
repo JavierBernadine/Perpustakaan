@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
 
@@ -44,16 +45,21 @@
             <div class="book-item-card" th:each="p : ${ringkasan.aktif()}"
               th:with="sisa=${p.tanggalJatuhTempo.toEpochDay() - #temporals.createToday().toEpochDay()}"
               th:classappend="${p.terlambat} ? 'status-danger' : (${sisa le 2} ? 'status-due-soon' : 'status-safe')">
+
               <div class="book-card-left">
                 <div th:replace="~{fragments/komponen :: sampul(${p.buku})}"></div>
+
                 <div class="book-info-texts">
                   <h4 class="book-title" th:text="${p.buku.judul}">Judul Buku</h4>
                   <span class="book-author" th:text="${p.buku.penulis}">Penulis</span>
+
                   <p class="book-dates">
-                    Dipinjam <span th:replace="~{fragments/komponen :: tgl(${p.tanggalPinjam})}">-</span>
+                    Dipinjam
+                    <span th:replace="~{fragments/komponen :: tgl(${p.tanggalPinjam})}">-</span>
                     &nbsp;&bull;&nbsp; Kembali
-                    <span class="kembali-highlight"><span
-                        th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span></span>
+                    <span class="kembali-highlight">
+                      <span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span>
+                    </span>
                   </p>
                 </div>
               </div>
@@ -61,49 +67,126 @@
               <div class="book-card-right">
                 <span class="status-pill"
                   th:classappend="${p.terlambat} ? 'pill-red' : (${sisa le 2} ? 'pill-amber' : 'pill-green')"
-                  th:text="${p.terlambat} ? ('Telat ' + ${-sisa} + ' Hari') : ('Sisa ' + ${sisa} + ' Hari')">Sisa 7
-                  Hari</span>
+                  th:text="${p.terlambat ? 'Telat ' + (-sisa) + ' Hari' : 'Sisa ' + sisa + ' Hari'}">
+                  Sisa 7 Hari
+                </span>
+
                 <div class="book-action-btns">
                   <a th:href="@{/katalog/{id}(id=${p.buku.id})}" class="btn-detail">Detail</a>
-                  <form th:action="@{/mahasiswa/peminjaman/{id}/perpanjang(id=${p.id})}" method="post"
-                    style="display:inline">
+
+                  <form th:action="@{/mahasiswa/peminjaman/{id}/perpanjang(id=${p.id})}"
+                    method="post" style="display:inline">
                     <button type="submit" class="btn-action-primary"
-                      th:disabled="${p.terlambat or p.jumlahPerpanjangan ge 1}">Perpanjang</button>
+                      th:disabled="${p.terlambat or p.jumlahPerpanjangan ge 1}">
+                      Perpanjang
+                    </button>
                   </form>
                 </div>
               </div>
             </div>
 
-            <p class="kosong" th:if="${ringkasan.aktif().isEmpty()}">Belum ada buku yang sedang dipinjam.</p>
+            <p class="kosong" th:if="${ringkasan.aktif().isEmpty()}">
+              Belum ada buku yang sedang dipinjam.
+            </p>
           </div>
         </section>
 
-        <!-- Kolom kanan -->
-        <div>
+                <!-- Kolom kanan -->
+                <!-- Kolom kanan -->
+        <div class="kolom-kanan">
+
+          <!-- Rekomendasi Buku -->
           <section class="card-section">
             <div class="card-section-header">
               <h3 class="section-title">Rekomendasi Buku</h3>
               <a th:href="@{/katalog}" class="link-more">Eksplorasi <span>&rarr;</span></a>
             </div>
-            <p class="teks-redup" style="font-size: 13px;">
-              Telusuri seluruh koleksi perpustakaan di halaman Peminjaman.
-            </p>
+
+            <div class="rekom-stack">
+              <div class="rekom-item" th:each="b : ${ringkasan.rekomendasi()}">
+
+                <a th:href="@{/katalog/{id}(id=${b.id})}" class="rekom-kiri">
+                  <div th:replace="~{fragments/komponen :: sampul(${b})}"></div>
+                  <div class="book-info-texts">
+                    <h4 class="book-title" th:text="${b.judul}">Judul Buku</h4>
+                    <span class="book-author" th:text="${b.penulis}">Penulis</span>
+                  </div>
+                </a>
+
+                <!-- Belum favorit: tombol tambah -->
+                <form th:if="${!favoritIds.contains(b.id)}"
+                      th:action="@{/mahasiswa/favorit/{id}/tambah(id=${b.id})}" method="post">
+                  <input type="hidden" name="kembali" value="/mahasiswa/dashboard">
+                  <button type="submit" class="btn-bookmark" title="Tambah ke favorit">
+                    <svg th:replace="~{fragments/komponen :: ikonBookmark}"></svg>
+                  </button>
+                </form>
+
+                <!-- Sudah favorit: tombol hapus -->
+                <form th:if="${favoritIds.contains(b.id)}"
+                      th:action="@{/mahasiswa/favorit/{id}/hapus(id=${b.id})}" method="post">
+                  <input type="hidden" name="kembali" value="/mahasiswa/dashboard">
+                  <button type="submit" class="btn-bookmark bookmarked" title="Hapus dari favorit">
+                    <svg th:replace="~{fragments/komponen :: ikonBookmark}"></svg>
+                  </button>
+                </form>
+
+              </div>
+
+              <p class="kosong" th:if="${ringkasan.rekomendasi().isEmpty()}">Belum ada rekomendasi buku.</p>
+            </div>
           </section>
 
+          <!-- Aktivitas Terbaru -->
           <section class="card-section">
             <div class="card-section-header">
               <h3 class="section-title">Aktivitas Terbaru</h3>
               <a th:href="@{/mahasiswa/riwayat}" class="link-more">Riwayat <span>&rarr;</span></a>
             </div>
-            <p class="teks-redup" style="font-size: 13px;">
-              Seluruh pengajuan dan peminjaman Anda tercatat di halaman Riwayat.
-            </p>
+
+            <div class="activity-stack">
+                            <div class="activity-row" th:each="a, st : ${ringkasan.aktivitas()}"
+                   th:if="${st.index lt 3}"
+                   th:with="hari=${#temporals.createToday().toEpochDay() - a.tanggalAktivitas.toEpochDay()}">
+
+                <div class="activity-row-left">
+                  <div class="aktivitas-ikon" th:classappend="'warna-' + ${a.warnaAktivitas}">
+                    <svg th:if="${a.warnaAktivitas == 'biru'}" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <svg th:if="${a.warnaAktivitas == 'hijau'}" viewBox="0 0 24 24">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <svg th:if="${a.warnaAktivitas == 'ungu'}" viewBox="0 0 24 24">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <svg th:if="${a.warnaAktivitas == 'merah'}" viewBox="0 0 24 24">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </div>
+
+                  <div class="activity-details">
+                    <span class="activity-title" th:text="${a.judulAktivitas}">Peminjaman berhasil</span>
+                    <span class="activity-desc" th:text="${a.keteranganAktivitas}">Filosofi Teras telah dipinjam</span>
+                  </div>
+                </div>
+
+                <span class="activity-time" th:text="${hari == 0 ? 'Hari ini' : hari + 'h'}">2h</span>
+              </div>
+
+              <p class="kosong" th:if="${ringkasan.aktivitas().isEmpty()}">Belum ada aktivitas.</p>
+            </div>
           </section>
+
         </div>
       </div>
 
       <!-- Kartu statistik -->
       <div class="stats-row">
+
         <div class="stat-card">
           <div class="stat-icon-wrapper">
             <svg viewBox="0 0 24 24">
@@ -111,6 +194,7 @@
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
           </div>
+
           <div class="stat-details">
             <span class="stat-label">Peminjaman Aktif</span>
             <div class="stat-val" th:text="${ringkasan.aktif().size()}">0</div>
@@ -125,6 +209,7 @@
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
+
           <div class="stat-details">
             <span class="stat-label">Pengajuan Menunggu</span>
             <div class="stat-val" th:text="${ringkasan.pengajuanMenunggu()}">0</div>
@@ -140,13 +225,17 @@
               <path d="M6 12h.01M18 12h.01"></path>
             </svg>
           </div>
+
           <div class="stat-details">
             <span class="stat-label">Total Denda</span>
             <div class="stat-val"
-              th:text="'Rp ' + ${#numbers.formatDecimal(ringkasan.totalDenda(), 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+              th:text="${'Rp ' + #numbers.formatDecimal(ringkasan.totalDenda(), 1, 'POINT', 0, 'COMMA')}">
+              Rp 0
+            </div>
             <span class="stat-sub">Belum Dibayar</span>
           </div>
         </div>
+
       </div>
 
     </main>

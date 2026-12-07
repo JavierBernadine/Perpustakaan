@@ -1,17 +1,20 @@
 package id.ac.unud.perpustakaan.Repository;
  
-import id.ac.unud.perpustakaan.Model.Buku;
-import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
- 
-import java.util.List;
-import java.util.Optional;
+
+import id.ac.unud.perpustakaan.Model.Buku;
+import jakarta.persistence.LockModeType;
  
 public interface BukuRepository extends JpaRepository<Buku, Long> {
  
+    List<Buku> findTop5ByStokGreaterThanOrderByJudulAsc(Integer stok);
+
     boolean existsByKodeBuku(String kodeBuku);
  
     boolean existsByKodeBukuAndIdNot(String kodeBuku, Long id);

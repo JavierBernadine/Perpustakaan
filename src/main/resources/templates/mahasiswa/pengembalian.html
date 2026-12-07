@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
-<!-- HALAMAN SIAP PAKAI, BELUM TERHUBUNG: belum ada controller untuk /mahasiswa/pengembalian.
-     Model yang diharapkan nanti: "daftarPinjaman" (List<Peminjaman> berstatus DIPINJAM milik anggota login). -->
+<!-- Daftar peminjaman aktif mahasiswa diambil dari ringkasan dashboard. -->
 <head th:replace="~{fragments/komponen :: head('Pengembalian Buku')}"></head>
 <body>
 <div class="app-container">
@@ -13,7 +12,7 @@
     <header class="top-header">
       <div class="header-search" style="margin-left: 0; max-width: 500px;">
         <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
-        <input type="text" placeholder="Cari judul atau penulis..." data-search-target=".book-item-card">
+        <input type="text" autocomplete="off" placeholder="Cari judul atau penulis..." data-search-target=".book-item-card">
       </div>
       <div class="header-actions">
         <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>

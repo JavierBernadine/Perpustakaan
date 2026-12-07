@@ -6,28 +6,21 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import id.ac.unud.perpustakaan.Model.StatusPeminjaman;
-import id.ac.unud.perpustakaan.Service.PeminjamanService;
-import id.ac.unud.perpustakaan.Service.PenggunaService;
+import id.ac.unud.perpustakaan.Service.DashboardService;
 
 @Controller
 public class PengembalianController {
 
-    private final PeminjamanService peminjamanService;
-    private final PenggunaService penggunaService;
+    private final DashboardService dashboardService;
 
-    public PengembalianController(PeminjamanService peminjamanService, PenggunaService penggunaService) {
-        this.peminjamanService = peminjamanService;
-        this.penggunaService = penggunaService;
+    public PengembalianController(DashboardService dashboardService) {
+        this.dashboardService = dashboardService;
     }
 
     @GetMapping("/mahasiswa/pengembalian")
     public String pengembalian(Model model, Principal principal) {
-        Long id = penggunaService.ambilByUsername(principal.getName()).getId();
-        model.addAttribute("harusKembali",
-                peminjamanService.riwayat(id, StatusPeminjaman.DIPINJAM, null, null));
-        model.addAttribute("sudahKembali",
-                peminjamanService.riwayat(id, StatusPeminjaman.DIKEMBALIKAN, null, null));
+        model.addAttribute("daftarPinjaman",
+                dashboardService.ringkasanMahasiswa(principal.getName()).aktif());
         return "mahasiswa/pengembalian";
     }
 }

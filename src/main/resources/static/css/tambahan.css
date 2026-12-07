@@ -91,3 +91,52 @@ a.btn-detail, a.btn-primary-green, a.btn-outline, a.btn-danger-pill { display: i
 
 .hal-sembunyi { display: none !important; }
 .btn-page-ctrl:disabled { opacity: 0.4; cursor: default; }
+
+.rekom-stack { display: flex; flex-direction: column; gap: 12px; }
+.rekom-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; transition: all 0.2s ease; }
+.rekom-item:hover { box-shadow: 0 4px 12px rgba(29, 104, 216, 0.08); }
+.rekom-kiri { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+.rekom-kiri .book-info-texts { min-width: 0; }
+.rekom-kiri .book-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rekom-item .book-thumbnail-wrap { width: 44px; height: 62px; }
+.rekom-item form { margin: 0; }
+.rekom-item .btn-bookmark { background: #f1f5f9; padding: 10px; border-radius: 10px; }
+.rekom-item .btn-bookmark.bookmarked { background: #dbeafe; }
+
+
+.aktivitas-ikon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.aktivitas-ikon svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.aktivitas-ikon.warna-hijau { background: #dcfce7; color: #16a34a; }
+.aktivitas-ikon.warna-biru { background: #dbeafe; color: #2563eb; }
+.aktivitas-ikon.warna-ungu { background: #f3e8ff; color: #9333ea; }
+.aktivitas-ikon.warna-merah { background: #fee2e2; color: #dc2626; }
+
+/* ---------- Dashboard mahasiswa: kotak kecil ---------- */
+.dashboard-grid-2col { grid-template-columns: 1.9fr 1fr; }
+
+.kolom-kanan .card-section { padding: 16px; margin-bottom: 16px; }
+.kolom-kanan .card-section-header { margin-bottom: 12px; }
+.kolom-kanan .section-title { font-size: 16px; }
+.kolom-kanan .link-more { font-size: 12px; }
+
+/* Rekomendasi: tingginya pas 3 buku, sisanya digulir (buku ke-4 mengintip) */
+.rekom-stack { gap: 8px; max-height: 250px; overflow-y: auto; }
+.rekom-item { padding: 8px 10px; border-radius: 10px; }
+.rekom-kiri { gap: 10px; }
+.rekom-item .book-thumbnail-wrap { width: 38px; height: 52px; border-radius: 4px; }
+.rekom-kiri .book-title { font-size: 12px; font-weight: 600; }
+.rekom-kiri .book-author { font-size: 11px; }
+.rekom-item .btn-bookmark { padding: 7px; border-radius: 8px; }
+.rekom-item .btn-bookmark svg { width: 14px; height: 14px; }
+
+
+.kolom-kanan .activity-stack { gap: 6px; }
+.kolom-kanan .activity-row-left { gap: 10px; }
+.kolom-kanan .activity-title { font-size: 12px; }
+.kolom-kanan .activity-desc { font-size: 10px; }
+.kolom-kanan .activity-time { font-size: 11px; }
+.aktivitas-ikon { width: 32px; height: 32px; border-radius: 8px; }
+.aktivitas-ikon svg { width: 15px; height: 15px; }
+
+
+.dashboard-grid-2col .book-cards-stack { max-height: 520px; overflow-y: auto; }
