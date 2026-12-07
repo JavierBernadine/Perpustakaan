@@ -49,6 +49,34 @@
     });
   });
 
+  /* ---------- Pencarian langsung ke server: <form data-live-search> ----------
+     Mengetik di kolom cari otomatis mengirim form (tanpa Enter) setelah jeda singkat.
+     Setelah halaman dimuat ulang, kursor dikembalikan ke akhir teks. */
+  document.querySelectorAll('form[data-live-search]').forEach(function (form) {
+    var input = form.querySelector('input[name="q"]');
+    if (!input) { return; }
+    var kunci = 'fokusCari:' + location.pathname;
+    var timer = null;
+
+    if (sessionStorage.getItem(kunci)) {
+      sessionStorage.removeItem(kunci);
+      input.focus();
+      var panjang = input.value.length;
+      input.setSelectionRange(panjang, panjang);
+    }
+
+    var terakhir = input.value;
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (input.value === terakhir) { return; }
+        terakhir = input.value;
+        sessionStorage.setItem(kunci, '1');
+        form.submit();
+      }, 350);
+    });
+  });
+
   /* ---------- Filter kategori: <select data-filter-category="selector"> ---------- */
   document.querySelectorAll('[data-filter-category]').forEach(function (pilihan) {
     var selektor = pilihan.getAttribute('data-filter-category');
@@ -224,7 +252,6 @@
       buatTombol('>', halaman + 1, halaman === total, false);
     }
 
-    // saat mengetik di kolom cari / mengganti filter, kembali ke halaman 1
     document.addEventListener('input', function () { halaman = 1; tampil(); });
     document.addEventListener('change', function () { halaman = 1; tampil(); });
     tampil();
