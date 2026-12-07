@@ -207,6 +207,12 @@
     <div th:if="${galat}" class="pesan pesan-galat" role="alert" th:text="${galat}">Gagal</div>
   </div>
 
+  <!-- ============ TOAST NOTIFICATION (popup) ============ -->
+  <div th:fragment="toastAlerts">
+    <div th:if="${sukses}" data-toast-message="success" th:attr="data-toast-text=${sukses}" hidden></div>
+    <div th:if="${galat}" data-toast-message="danger" th:attr="data-toast-text=${galat}" hidden></div>
+  </div>
+
   <!-- ============ KOMPONEN KECIL ============ -->
   <svg th:fragment="ikonCari" viewBox="0 0 24 24">
     <circle cx="11" cy="11" r="8"></circle>
