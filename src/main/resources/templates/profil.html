@@ -20,6 +20,33 @@
 
     <div th:replace="~{fragments/komponen :: alerts}"></div>
 
+    <!-- Foto profil -->
+    <section class="card-section" style="margin-bottom: 24px;">
+      <h3 class="section-title" style="margin-bottom: 16px;">Foto Profil</h3>
+      <div class="foto-profil-wrap">
+        <img id="pratinjauFoto" class="foto-profil-besar" alt="Foto profil"
+             th:src="${#strings.isEmpty(penggunaLogin.fotoProfil)} ? @{/img/admin-avatar.png} : @{${penggunaLogin.fotoProfil}}">
+
+        <div class="foto-profil-aksi">
+          <form th:action="@{/profil/foto}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+              <label class="form-label" for="foto">Pilih gambar (JPG atau PNG, maksimal 2 MB)</label>
+              <input type="file" id="foto" name="foto" class="form-control"
+                     accept="image/png,image/jpeg" data-pratinjau-foto="#pratinjauFoto" required>
+            </div>
+            <div class="form-aksi">
+              <button type="submit" class="btn-primary-green">Unggah Foto</button>
+            </div>
+          </form>
+
+          <form th:unless="${#strings.isEmpty(penggunaLogin.fotoProfil)}" th:action="@{/profil/foto/hapus}"
+                method="post" data-konfirmasi="Hapus foto profil dan kembali ke gambar bawaan?">
+            <button type="submit" class="btn-outline btn-kecil btn-hapus">Hapus Foto</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <div class="grid-profil">
 
       <!-- Data diri -->

@@ -175,7 +175,10 @@
     </nav>
 
     <div class="sidebar-footer">
-      <img th:src="@{/img/admin-avatar.png}" alt="Avatar" class="user-avatar-img">
+      <a th:href="@{/profil}" class="sidebar-avatar-link" title="Lihat profil saya" aria-label="Lihat profil saya">
+        <img th:src="${#strings.isEmpty(penggunaLogin.fotoProfil)} ? @{/img/admin-avatar.png} : @{${penggunaLogin.fotoProfil}}"
+          alt="Foto profil" class="user-avatar-img">
+      </a>
       <div class="user-info">
         <span class="user-name" th:text="${penggunaLogin.namaLengkap}">Nama Pengguna</span>
         <span class="user-role" th:text="${adalahAdmin} ? 'Admin' : 'Mahasiswa'">Admin</span>
@@ -189,8 +192,10 @@
       th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}">11/09/2026 22:07</span>
     <a th:if="${adalahAdmin}" th:href="@{/profil}" class="btn-logout">Profil</a>
     <a th:if="${adalahMahasiswa}" th:href="@{/profil}" class="user-badge-header" title="Profil saya">
-      <div class="avatar-circle-initial"
+      <div class="avatar-circle-initial" th:if="${#strings.isEmpty(penggunaLogin.fotoProfil)}"
         th:text="${#strings.toUpperCase(#strings.substring(penggunaLogin.namaLengkap, 0, 1))}">J</div>
+      <img th:unless="${#strings.isEmpty(penggunaLogin.fotoProfil)}" th:src="@{${penggunaLogin.fotoProfil}}"
+        alt="Foto profil" class="avatar-circle-img">
       <div class="user-text">
         <span class="name" th:text="${#strings.arraySplit(penggunaLogin.namaLengkap, ' ')[0]}">Nama</span>
         <span class="id-num" th:text="'NIM ' + ${penggunaLogin.username}">NIM 0000000000</span>

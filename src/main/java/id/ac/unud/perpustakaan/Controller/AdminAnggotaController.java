@@ -15,6 +15,7 @@ import id.ac.unud.perpustakaan.Dto.AnggotaForm;
 import id.ac.unud.perpustakaan.Exceptions.BisnisException;
 import id.ac.unud.perpustakaan.Model.StatusAnggota;
 import id.ac.unud.perpustakaan.Service.PenggunaService;
+import id.ac.unud.perpustakaan.Service.PenyimpananGambarService;
 import jakarta.validation.Valid;
  
 @Controller
@@ -22,9 +23,11 @@ import jakarta.validation.Valid;
 public class AdminAnggotaController {
  
     private final PenggunaService penggunaService;
+    private final PenyimpananGambarService gambarService;
  
-    public AdminAnggotaController(PenggunaService penggunaService) {
+    public AdminAnggotaController(PenggunaService penggunaService, PenyimpananGambarService gambarService) {
         this.penggunaService = penggunaService;
+        this.gambarService = gambarService;
     }
  
     @GetMapping
@@ -95,7 +98,9 @@ public class AdminAnggotaController {
     @PostMapping("/{id}/hapus")
     public String hapus(@PathVariable Long id, RedirectAttributes ra) {
         try {
+            String foto = penggunaService.ambilAnggota(id).getFotoProfil();
             penggunaService.hapus(id);
+            gambarService.hapus(foto);
             ra.addFlashAttribute("sukses", "Data anggota berhasil dihapus.");
         } catch (BisnisException e) {
             ra.addFlashAttribute("galat", e.getMessage());

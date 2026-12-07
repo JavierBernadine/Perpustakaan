@@ -13,30 +13,50 @@ import org.springframework.web.multipart.MultipartFile;
 
 import id.ac.unud.perpustakaan.Exceptions.BisnisException;
 
-/** Menyimpan dan menghapus gambar sampul buku di folder upload (di luar classpath/static). */
+/**
+ * Menyimpan dan menghapus gambar di folder upload (di luar classpath/static):
+ * sampul buku di /uploads/sampul/ dan foto profil pengguna di /uploads/profil/.
+ */
 @Service
 public class PenyimpananGambarService {
 
-    /** Awalan URL publik; harus sama dengan resource handler di WebConfig. */
+    /** Awalan URL publik; harus berada di bawah resource handler /uploads/** di WebConfig. */
     public static final String PREFIX_URL = "/uploads/sampul/";
+    public static final String PREFIX_URL_PROFIL = "/uploads/profil/";
     public static final long MAKS_BYTE = 2L * 1024 * 1024;
 
-    private final Path folder;
+    private final Path folderSampul;
+    private final Path folderProfil;
 
     public PenyimpananGambarService(@Value("${app.upload-dir:uploads}") String dirUpload) {
-        this.folder = Paths.get(dirUpload, "sampul").toAbsolutePath().normalize();
+        this.folderSampul = siapkanFolder(Paths.get(dirUpload, "sampul"));
+        this.folderProfil = siapkanFolder(Paths.get(dirUpload, "profil"));
+    }
+
+    private static Path siapkanFolder(Path folder) {
+        Path mutlak = folder.toAbsolutePath().normalize();
         try {
-            Files.createDirectories(folder);
+            Files.createDirectories(mutlak);
         } catch (IOException e) {
-            throw new IllegalStateException("Folder upload tidak dapat dibuat: " + folder, e);
+            throw new IllegalStateException("Folder upload tidak dapat dibuat: " + mutlak, e);
         }
+        return mutlak;
     }
 
     /**
-     * Menyimpan gambar dan mengembalikan URL-nya.
+     * Menyimpan gambar sampul buku dan mengembalikan URL-nya.
      * Mengembalikan null bila tidak ada berkas yang diunggah (sampul bersifat opsional).
      */
     public String simpan(MultipartFile berkas) {
+        return simpanKe(folderSampul, PREFIX_URL, berkas);
+    }
+
+    /** Menyimpan foto profil dan mengembalikan URL-nya (null bila tidak ada berkas). */
+    public String simpanProfil(MultipartFile berkas) {
+        return simpanKe(folderProfil, PREFIX_URL_PROFIL, berkas);
+    }
+
+    private String simpanKe(Path folder, String prefix, MultipartFile berkas) {
         if (berkas == null || berkas.isEmpty()) {
             return null;
         }
@@ -57,18 +77,28 @@ public class PenyimpananGambarService {
             try (InputStream in = berkas.getInputStream()) {
                 Files.copy(in, tujuan);
             }
-            return PREFIX_URL + namaBerkas;
+            return prefix + namaBerkas;
         } catch (IOException e) {
             throw new BisnisException("Gambar gagal disimpan. Silakan coba lagi.");
         }
     }
 
-    /** Menghapus berkas sampul. Hanya menyentuh berkas di /uploads/sampul/, tidak pernah /img/ bawaan. */
+    /**
+     * Menghapus berkas hasil unggahan (sampul atau foto profil).
+     * Hanya menyentuh berkas di /uploads/sampul/ dan /uploads/profil/, tidak pernah /img/ bawaan.
+     */
     public void hapus(String url) {
-        if (url == null || !url.startsWith(PREFIX_URL)) {
+        if (url == null) {
             return;
         }
-        String nama = url.substring(PREFIX_URL.length());
+        if (url.startsWith(PREFIX_URL)) {
+            hapusDi(folderSampul, url.substring(PREFIX_URL.length()));
+        } else if (url.startsWith(PREFIX_URL_PROFIL)) {
+            hapusDi(folderProfil, url.substring(PREFIX_URL_PROFIL.length()));
+        }
+    }
+
+    private void hapusDi(Path folder, String nama) {
         if (nama.isBlank() || nama.contains("/") || nama.contains("\\") || nama.contains("..")) {
             return;
         }

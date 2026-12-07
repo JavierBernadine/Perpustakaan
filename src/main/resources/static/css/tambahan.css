@@ -145,3 +145,14 @@ a.btn-detail, a.btn-primary-green, a.btn-outline, a.btn-danger-pill { display: i
 .btn-cart-nav svg { flex-shrink: 0; }
 .header-actions { gap: 20px; flex-shrink: 0; }
 .form-katalog { margin-right: 24px; }
+
+/* ---------- Foto profil ---------- */
+.sidebar-avatar-link { display: inline-flex; border-radius: 50%; flex-shrink: 0; transition: transform 0.15s, box-shadow 0.15s; }
+.sidebar-avatar-link:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.sidebar-avatar-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.sidebar-avatar-link .user-avatar-img { cursor: pointer; display: block; }
+.avatar-circle-img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #dbeafe; }
+.foto-profil-wrap { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.foto-profil-besar { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 3px solid #e2e8f0; background: #f1f5f9; flex-shrink: 0; }
+.foto-profil-aksi { flex: 1; min-width: 260px; max-width: 460px; }
+.foto-profil-aksi form + form { margin-top: 10px; }
