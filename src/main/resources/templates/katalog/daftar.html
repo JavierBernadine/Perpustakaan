@@ -10,7 +10,7 @@
 
     <header class="top-header">
       <!-- Pencarian dan kategori dikirim ke server (parameter q dan kategori) -->
-      <form th:action="@{/katalog}" method="get" class="form-katalog">
+            <form th:action="@{/katalog}" method="get" class="form-katalog" data-live-search>
         <div class="header-search">
           <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
           <input type="text" name="q" th:value="${q}" placeholder="Cari judul, penulis, atau kategori...">
