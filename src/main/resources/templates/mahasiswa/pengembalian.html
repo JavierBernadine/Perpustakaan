@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<!-- HALAMAN SIAP PAKAI, BELUM TERHUBUNG: belum ada controller untuk /mahasiswa/pengembalian.
+     Model yang diharapkan nanti: "daftarPinjaman" (List<Peminjaman> berstatus DIPINJAM milik anggota login). -->
+<head th:replace="~{fragments/komponen :: head('Pengembalian Buku')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('pengembalian')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header">
+      <div class="header-search" style="margin-left: 0; max-width: 500px;">
+        <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+        <input type="text" placeholder="Cari judul atau penulis..." data-search-target=".book-item-card">
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <section class="card-section">
+      <div class="card-section-header">
+        <h3 class="section-title">Pengembalian Buku</h3>
+      </div>
+
+      <div class="book-cards-stack">
+        <div class="book-item-card" th:each="p : ${daftarPinjaman}"
+             th:with="sisa=${p.tanggalJatuhTempo.toEpochDay() - #temporals.createToday().toEpochDay()}"
+             th:classappend="${p.terlambat} ? 'status-danger' : (${sisa le 2} ? 'status-due-soon' : 'status-safe')">
+          <div class="book-card-left">
+            <div th:replace="~{fragments/komponen :: sampul(${p.buku})}"></div>
+            <div class="book-info-texts">
+              <h4 class="book-title" th:text="${p.buku.judul}">Judul Buku</h4>
+              <span class="book-author" th:text="${p.buku.penulis}">Penulis</span>
+              <p class="book-dates">
+                Dipinjam <span th:replace="~{fragments/komponen :: tgl(${p.tanggalPinjam})}">-</span>
+                &nbsp;&bull;&nbsp; Kembali
+                <span class="kembali-highlight"><span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="book-card-right">
+            <span class="status-pill"
+                  th:classappend="${p.terlambat} ? 'pill-red' : (${sisa le 2} ? 'pill-amber' : 'pill-green')"
+                  th:text="${p.terlambat} ? 'Telat' : ('Sisa ' + ${sisa} + ' Hari')">Sisa 7 Hari</span>
+            <div class="book-action-btns">
+              <a th:href="@{/katalog/{id}(id=${p.buku.id})}" class="btn-detail">Detail</a>
+              <button type="button" class="btn-action-primary" th:if="${p.terlambat}"
+                      data-belum-aktif title="Fitur belum tersedia">Kembalikan</button>
+              <button type="button" class="btn-action-primary" th:unless="${p.terlambat}"
+                      data-belum-aktif title="Fitur belum tersedia">Perpanjang</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="kosong" th:if="${daftarPinjaman == null or daftarPinjaman.isEmpty()}">Tidak ada buku yang sedang dipinjam.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
