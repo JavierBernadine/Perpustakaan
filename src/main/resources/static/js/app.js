@@ -19,6 +19,14 @@
     }, 2600);
   }
 
+  // Ubah pesan flash dari Spring menjadi popup, bukan banner di halaman.
+  document.querySelectorAll('[data-toast-message]').forEach(function (pesan) {
+    tampilkanToast(
+      pesan.getAttribute('data-toast-text') || '',
+      pesan.getAttribute('data-toast-message') === 'danger' ? 'danger' : ''
+    );
+  });
+
   /* ---------- Jam WITA: <span data-jam="pendek|panjang"> ---------- */
   function formatJam(mode) {
     var sekarang = new Date();
@@ -96,6 +104,24 @@
       baris.forEach(function (el) {
         el.style.display = (!pilihan.value || el.getAttribute('data-kategori') === pilihan.value) ? '' : 'none';
       });
+    });
+  });
+
+  /* ---------- Live search katalog: cari otomatis tanpa menekan Enter ---------- */
+  document.querySelectorAll('.form-katalog input[name="q"]').forEach(function (input) {
+    var timerPencarian;
+    input.addEventListener('input', function () {
+      var form = input.form;
+      if (!form) { return; }
+      window.clearTimeout(timerPencarian);
+      timerPencarian = window.setTimeout(function () {
+        // Kirim pencarian setelah pengguna berhenti mengetik selama 400 ms.
+        if (form.requestSubmit) {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      }, 400);
     });
   });
 
@@ -252,6 +278,7 @@
       buatTombol('>', halaman + 1, halaman === total, false);
     }
 
+    
     document.addEventListener('input', function () { halaman = 1; tampil(); });
     document.addEventListener('change', function () { halaman = 1; tampil(); });
     tampil();

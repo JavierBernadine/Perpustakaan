@@ -24,18 +24,10 @@
           <a th:href="@{/admin/buku/baru}" class="btn-primary-green"><span>+</span> Tambah Buku Baru</a>
         </div>
 
-        <div class="table-toolbar-right">
-          <!-- Pencarian dikirim ke server (parameter q) -->
-          <form th:action="@{/admin/buku}" method="get" class="header-search cari-toolbar" data-live-search>
-            <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
-            <input type="text" name="q" th:value="${q}" placeholder="Cari judul, penulis, atau kategori">
-          </form>
-
-          <!-- Opsi kategori diisi otomatis oleh app.js dari data-kategori pada baris tabel -->
-          <select class="select-filter" data-filter-category="#tabelBuku tbody tr">
-            <option value="">Semua Kategori</option>
-          </select>
-        </div>
+        <form th:action="@{/admin/anggota}" method="get" class="header-search cari-toolbar" data-live-search>
+          <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+          <input type="text" name="q" th:value="${q}" placeholder="Cari NIM atau nama anggota...">
+        </form>
       </div>
 
       <div class="table-responsive">

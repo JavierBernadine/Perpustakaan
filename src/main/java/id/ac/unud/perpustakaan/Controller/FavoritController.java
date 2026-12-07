@@ -35,7 +35,7 @@ public class FavoritController {
                          Principal principal, RedirectAttributes ra) {
         try {
             favoritService.tambah(principal.getName(), bukuId);
-            ra.addFlashAttribute("sukses", "Buku ditambahkan ke favorit.");
+            ra.addFlashAttribute("sukses", "Buku berhasil ditambahkan ke favorit.");
         } catch (BisnisException e) {
             ra.addFlashAttribute("galat", e.getMessage());
         }
@@ -47,7 +47,7 @@ public class FavoritController {
                         Principal principal, RedirectAttributes ra) {
         try {
             favoritService.hapus(principal.getName(), bukuId);
-            ra.addFlashAttribute("sukses", "Buku dihapus dari favorit.");
+            ra.addFlashAttribute("sukses", "Buku berhasil dihapus dari favorit.");
         } catch (BisnisException e) {
             ra.addFlashAttribute("galat", e.getMessage());
         }
