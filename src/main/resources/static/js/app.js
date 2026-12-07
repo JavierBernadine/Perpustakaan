@@ -187,4 +187,46 @@
       kartu.classList.add('selected');
     });
   });
+
+    /* ---------- Pagination sisi browser: <div class="pagination-wrapper" data-per-halaman="10"> ---------- */
+  document.querySelectorAll('.pagination-wrapper').forEach(function (wadah) {
+    var tabel = wadah.parentElement.querySelector('table');
+    if (!tabel) { return; }
+    var perHalaman = parseInt(wadah.getAttribute('data-per-halaman') || '10', 10);
+    var halaman = 1;
+
+    function buatTombol(teks, tujuan, nonaktif, aktif) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-page-ctrl' + (aktif ? ' active-page' : '');
+      b.textContent = teks;
+      b.disabled = nonaktif;
+      b.addEventListener('click', function () { halaman = tujuan; tampil(); });
+      wadah.appendChild(b);
+    }
+
+    function tampil() {
+      var semua = tabel.querySelectorAll('tbody tr');
+      // baris yang disembunyikan oleh pencarian/filter (style.display) tidak dihitung
+      var baris = Array.prototype.filter.call(semua, function (tr) { return tr.style.display !== 'none'; });
+      var total = Math.max(1, Math.ceil(baris.length / perHalaman));
+      if (halaman > total) { halaman = total; }
+
+      semua.forEach(function (tr) { tr.classList.remove('hal-sembunyi'); });
+      baris.forEach(function (tr, i) {
+        tr.classList.toggle('hal-sembunyi', i < (halaman - 1) * perHalaman || i >= halaman * perHalaman);
+      });
+
+      wadah.innerHTML = '';
+      wadah.style.display = total > 1 ? '' : 'none';
+      buatTombol('<', halaman - 1, halaman === 1, false);
+      for (var n = 1; n <= total; n++) { buatTombol(String(n), n, false, n === halaman); }
+      buatTombol('>', halaman + 1, halaman === total, false);
+    }
+
+    // saat mengetik di kolom cari / mengganti filter, kembali ke halaman 1
+    document.addEventListener('input', function () { halaman = 1; tampil(); });
+    document.addEventListener('change', function () { halaman = 1; tampil(); });
+    tampil();
+  });
 })();

@@ -88,3 +88,6 @@ a.btn-detail, a.btn-primary-green, a.btn-outline, a.btn-danger-pill { display: i
 /* ---------- Halaman login / sign up ---------- */
 .auth-page .pesan { margin: 0 0 14px 0; }
 .auth-links a[data-belum-aktif] { cursor: not-allowed; }
+
+.hal-sembunyi { display: none !important; }
+.btn-page-ctrl:disabled { opacity: 0.4; cursor: default; }

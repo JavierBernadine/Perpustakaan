@@ -144,4 +144,26 @@ public class PenggunaService {
         p.setPasswordHash(passwordEncoder.encode(form.getPasswordBaru()));
         penggunaRepository.save(p);
     }
+
+        @Transactional
+    public void resetPassword(String username, String noTelepon, String passwordBaru, String konfirmasi) {
+        String galatUmum = "Username atau nomor telepon tidak cocok dengan data kami.";
+        if (username == null || noTelepon == null || username.isBlank() || noTelepon.isBlank()) {
+            throw new BisnisException(galatUmum);
+        }
+        Pengguna p = penggunaRepository.findByUsername(username.trim()).orElse(null);
+        // hanya anggota (mahasiswa); admin menghubungi pengelola sistem
+        if (p == null || p.getPeran() != Peran.MAHASISWA || p.getNoTelepon() == null
+                || !p.getNoTelepon().replaceAll("\\D", "").equals(noTelepon.replaceAll("\\D", ""))) {
+            throw new BisnisException(galatUmum);
+        }
+        if (passwordBaru == null || passwordBaru.length() < 8 || passwordBaru.length() > 72) {
+            throw new BisnisException("Password baru minimal 8 dan maksimal 72 karakter.");
+        }
+        if (!passwordBaru.equals(konfirmasi)) {
+            throw new BisnisException("Konfirmasi password tidak sama dengan password baru.");
+        }
+        p.setPasswordHash(passwordEncoder.encode(passwordBaru));
+        penggunaRepository.save(p);
+    }
 }
