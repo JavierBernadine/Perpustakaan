@@ -170,6 +170,48 @@ public class PeminjamanService {
     p.setTanggalJatuhTempo(p.getTanggalJatuhTempo().plusDays(aturan.getMasaPinjamHari()));
     p.setJumlahPerpanjangan(p.getJumlahPerpanjangan() + 1);
     }
+
+    @Transactional
+public Peminjaman catatLangsung(String username, Long bukuId, LocalDate jatuhTempo) {
+    Pengguna anggota = penggunaRepository.findByUsername(username == null ? "" : username.trim())
+            .orElseThrow(() -> new BisnisException("Anggota tidak ditemukan."));
+    if (anggota.getPeran() != Peran.MAHASISWA || anggota.getStatus() != StatusAnggota.AKTIF) {
+        throw new BisnisException("Akun anggota tidak aktif.");
+    }
+    if (dendaRepository.existsByPeminjamanAnggotaIdAndStatus(anggota.getId(), StatusDenda.BELUM)) {
+        throw new BisnisException("Anggota masih memiliki denda yang belum lunas.");
+    }
+    if (peminjamanRepository.countByAnggotaIdAndStatusIn(anggota.getId(), STATUS_AKTIF)
+            >= aturan.getMaksPinjamanAktif()) {
+        throw new BisnisException("Batas peminjaman aktif (" + aturan.getMaksPinjamanAktif()
+                + " buku) telah tercapai.");
+    }
+    if (peminjamanRepository.existsByAnggotaIdAndBukuIdAndStatusIn(anggota.getId(), bukuId, STATUS_AKTIF)) {
+        throw new BisnisException("Anggota sudah mengajukan atau meminjam buku ini.");
+    }
+    Buku buku = bukuRepository.findByIdUntukUpdate(bukuId)
+            .orElseThrow(() -> new BisnisException("Buku tidak ditemukan."));
+    if (buku.getStok() <= 0) {
+        throw new BisnisException("Stok buku habis.");
+    }
+    LocalDate hariIni = LocalDate.now();
+    if (jatuhTempo == null) {
+        jatuhTempo = hariIni.plusDays(aturan.getMasaPinjamHari());
+    }
+    if (!jatuhTempo.isAfter(hariIni)) {
+        throw new BisnisException("Tanggal jatuh tempo harus setelah hari ini.");
+    }
+    buku.setStok(buku.getStok() - 1);
+
+    Peminjaman p = new Peminjaman();
+    p.setAnggota(anggota);
+    p.setBuku(buku);
+    p.setTanggalPengajuan(hariIni);
+    p.setTanggalPinjam(hariIni);
+    p.setTanggalJatuhTempo(jatuhTempo);
+    p.setStatus(StatusPeminjaman.DIPINJAM);
+    return peminjamanRepository.save(p);
+}
     // ---------- Pencarian data ----------
  
     public Peminjaman ambil(Long id) {

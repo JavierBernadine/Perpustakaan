@@ -96,8 +96,7 @@
             <span>Denda</span>
           </div>
         </a>
-        <!-- Laporan: belum ada backend, tombol tetap ada tanpa fungsi -->
-        <div class="nav-item nav-item-nonaktif" data-belum-aktif title="Fitur belum tersedia">
+        <a th:href="@{/admin/laporan}" class="nav-item" th:classappend="${aktif == 'laporan'} ? 'active'">
           <div class="nav-item-left">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="3"></circle>
@@ -105,7 +104,7 @@
             </svg>
             <span>Laporan</span>
           </div>
-        </div>
+        </a>
       </th:block>
 
       <!-- Menu Mahasiswa -->

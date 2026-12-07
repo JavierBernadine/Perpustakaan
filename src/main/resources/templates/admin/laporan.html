@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Laporan Peminjaman')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('laporan')}"></aside>
+
+  <main class="main-wrapper">
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <section class="card-section">
+      <div class="table-toolbar">
+        <h3 class="section-title">Laporan Peminjaman</h3>
+      </div>
+
+      <!-- Filter -->
+      <form th:action="@{/admin/laporan}" method="get" class="form-grid-2 no-print"
+            style="grid-template-columns: 1fr 1fr 1fr auto; align-items: end; margin-bottom: 18px;">
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-control">
+            <option value="">Semua Status</option>
+            <option th:each="s : ${daftarStatus}" th:value="${s}" th:text="${s.label}"
+                    th:selected="${status != null and status == s}">Status</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dari">Dari Tanggal</label>
+          <input type="date" id="dari" name="dari" class="form-control" th:value="${dari}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sampai">Sampai Tanggal</label>
+          <input type="date" id="sampai" name="sampai" class="form-control" th:value="${sampai}">
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary-green">Tampilkan</button>
+        </div>
+      </form>
+
+      <!-- Preview laporan -->
+      <div id="areaLaporan">
+        <h2 style="margin:0 0 4px;">Laporan Peminjaman Buku Perpustakaan</h2>
+        <p style="margin:0 0 14px; color:#64748b; font-size:13px;">
+          Periode:
+          <span th:text="${dari != null} ? ${#temporals.format(dari,'dd MMM yyyy')} : 'Awal'">Awal</span> s/d
+          <span th:text="${sampai != null} ? ${#temporals.format(sampai,'dd MMM yyyy')} : 'Sekarang'">Sekarang</span>
+          &nbsp;|&nbsp; Status: <span th:text="${status != null} ? ${status.label} : 'Semua'">Semua</span>
+          &nbsp;|&nbsp; Total: <strong th:text="${#lists.size(data)}">0</strong> data
+          &nbsp;|&nbsp; Dicetak: <span th:text="${#temporals.format(hariIni,'dd MMM yyyy')}"></span>
+        </p>
+
+        <div class="table-responsive">
+          <table class="custom-data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Anggota</th>
+                <th>Judul Buku</th>
+                <th>Diajukan</th>
+                <th>Jatuh Tempo</th>
+                <th>Kembali</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p, i : ${data}">
+                <td th:text="${i.count}">1</td>
+                <td th:text="${p.anggota.namaLengkap}">Nama</td>
+                <td th:text="${p.buku.judul}">Judul</td>
+                <td th:text="${#temporals.format(p.tanggalPengajuan,'dd MMM yyyy')}">-</td>
+                <td th:text="${p.tanggalJatuhTempo != null} ? ${#temporals.format(p.tanggalJatuhTempo,'dd MMM yyyy')} : '-'">-</td>
+                <td th:text="${p.tanggalKembali != null} ? ${#temporals.format(p.tanggalKembali,'dd MMM yyyy')} : '-'">-</td>
+                <td th:text="${p.status.label}">Status</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(data)}">
+                <td colspan="7" style="text-align:center; padding:24px;">Tidak ada data pada filter ini.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-top:18px;">
+        <button type="button" class="btn-primary-green" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<style>
+  @media print {
+    .sidebar, .top-header, .no-print, .table-toolbar { display: none !important; }
+    .main-wrapper { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    .card-section { box-shadow: none !important; border: 0 !important; }
+  }
+</style>
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
