@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Peminjaman & Pengembalian')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('peminjaman')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <!-- ===== Daftar Peminjaman (status Dipinjam) ===== -->
+    <section class="card-section">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <h3 class="section-title">Daftar Peminjaman</h3>
+          <!-- Belum ada backend: tombol tetap ada tanpa fungsi.
+               Untuk mengaktifkan modal di bawah: ganti data-belum-aktif dengan data-buka-modal="modalTambahPeminjaman" -->
+          <button type="button" class="btn-primary-green" data-belum-aktif title="Fitur belum tersedia">
+            <span>+</span> Tambah Peminjaman
+          </button>
+        </div>
+
+        <div class="table-toolbar-right">
+          <div class="header-search cari-toolbar">
+            <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+            <input type="text" placeholder="Cari Nama Anggota, Judul...." data-search-target="#tabelDipinjam tbody tr">
+          </div>
+          <select class="select-filter" data-filter-category="#tabelDipinjam tbody tr">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table" id="tabelDipinjam">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Jatuh Tempo</th>
+              <th>Total Denda</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, st : ${daftarDipinjam}" th:attr="data-kategori=${p.buku.kategori}"
+                th:with="hariTelat=${hariIni.toEpochDay() - p.tanggalJatuhTempo.toEpochDay()}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <strong style="color: #0f172a;" th:text="${p.anggota.namaLengkap}">Nama Anggota</strong>
+                <div class="teks-kecil">NIM <span th:text="${p.anggota.username}">0000000000</span></div>
+              </td>
+              <td th:text="${p.buku.judul}">Judul Buku</td>
+              <td>
+                <span th:if="${p.terlambat}" class="teks-telat">
+                  <span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span>
+                  (Telat <span th:text="${hariTelat}">1</span> hari)
+                </span>
+                <span th:unless="${p.terlambat}" style="color: #b45309; font-weight: 600;">
+                  <span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span>
+                </span>
+              </td>
+              <td>
+                <!-- Perkiraan denda bila dikembalikan hari ini (tarif dari AturanPerpustakaan) -->
+                <span th:if="${p.terlambat}" class="teks-telat"
+                      th:text="'Rp ' + ${#numbers.formatDecimal(hariTelat * @aturanPerpustakaan.tarifDendaPerHari, 1, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                <span th:unless="${p.terlambat}" class="teks-redup">Rp 0</span>
+              </td>
+              <td style="text-align: right;">
+                <form th:id="'form-kembali-' + ${p.id}"
+                      th:action="@{/admin/peminjaman/{id}/kembalikan(id=${p.id})}" method="post" class="form-inline">
+                  <input type="hidden" name="tanggalKembali" th:value="${hariIni}">
+                  <button type="button" class="btn-danger-pill" data-buka-modal="modalTandaTangan"
+                          th:attr="data-form=${'form-kembali-' + p.id}">&mdash; Pengembalian</button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${daftarDipinjam.isEmpty()}">
+              <td colspan="6" class="kosong">Tidak ada buku yang sedang dipinjam.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:replace="~{fragments/komponen :: paginasi}"></div>
+    </section>
+
+    <!-- ===== Pengajuan menunggu persetujuan ===== -->
+    <section class="card-section">
+      <div class="table-toolbar">
+        <h3 class="section-title">Pengajuan Menunggu Persetujuan</h3>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Tanggal Pengajuan</th>
+              <th>Stok</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, st : ${daftarPengajuan}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <strong style="color: #0f172a;" th:text="${p.anggota.namaLengkap}">Nama Anggota</strong>
+                <div class="teks-kecil">NIM <span th:text="${p.anggota.username}">0000000000</span></div>
+              </td>
+              <td th:text="${p.buku.judul}">Judul Buku</td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${p.tanggalPengajuan})}">-</span></td>
+              <td th:text="${p.buku.stok}">1</td>
+              <td>
+                <div class="aksi-tabel">
+                  <form th:action="@{/admin/peminjaman/{id}/setujui(id=${p.id})}" method="post">
+                    <button type="submit" class="btn-primary-green btn-kecil">Setujui</button>
+                  </form>
+                  <form th:action="@{/admin/peminjaman/{id}/tolak(id=${p.id})}" method="post"
+                        data-konfirmasi="Tolak pengajuan ini?">
+                    <button type="submit" class="btn-outline btn-kecil btn-hapus">Tolak</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${daftarPengajuan.isEmpty()}">
+              <td colspan="6" class="kosong">Tidak ada pengajuan yang menunggu.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== Modal Tanda Tangan (pengembalian) =====
+     Tanda tangan hanya divalidasi di browser (wajib diisi) dan belum disimpan ke database. -->
+<div id="modalTandaTangan" class="modal-overlay">
+  <div class="modal-card modal-lebar">
+    <button type="button" class="modal-close-btn" data-tutup-modal>&times;</button>
+    <h3 class="judul-modal judul-tengah">Tanda Tangan</h3>
+    <p class="teks-tengah teks-redup" style="font-size: 13px;">
+      Silakan gambar tanda tangan peminjam di bawah ini sebagai bukti serah terima pengembalian buku.
+    </p>
+
+    <div class="signature-canvas-container">
+      <canvas id="kanvasTtd"></canvas>
+      <div id="petunjukTtd" class="signature-prompt-text">Tanda tangan di sini dengan mouse atau sentuhan jari...</div>
+    </div>
+
+    <div class="signature-actions-row">
+      <button type="button" class="btn-clear-sig" id="btnBersihkanTtd">Bersihkan Tanda Tangan</button>
+      <button type="button" class="btn-primary-green" id="btnKonfirmasiTtd">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal Tambah Peminjaman (belum terhubung ke backend) ===== -->
+<div id="modalTambahPeminjaman" class="modal-overlay">
+  <div class="modal-card">
+    <button type="button" class="modal-close-btn" data-tutup-modal>&times;</button>
+    <h3 class="judul-modal">Masukkan nama anggota</h3>
+    <p class="teks-redup" style="font-size: 13px; margin-bottom: 20px;">
+      Masukkan data peminjaman buku oleh anggota perpustakaan.
+    </p>
+
+    <form>
+      <div class="form-group">
+        <label class="form-label" for="tpNama">Nama anggota</label>
+        <input type="text" id="tpNama" name="namaAnggota" class="form-control"
+               placeholder="Masukkan nama pengguna atau alamat email Anda">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tpBuku">Judul Buku</label>
+        <input type="text" id="tpBuku" name="judulBuku" class="form-control" placeholder="Masukkan judul buku">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="tpTempo">Jatuh Tempo</label>
+        <input type="date" id="tpTempo" name="jatuhTempo" class="form-control">
+      </div>
+      <div class="modal-aksi">
+        <button type="button" class="btn-outline" data-tutup-modal>Batal</button>
+        <button type="button" class="btn-primary-green" data-belum-aktif title="Fitur belum tersedia">Konfirmasi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>

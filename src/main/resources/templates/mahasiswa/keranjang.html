@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<!-- HALAMAN SIAP PAKAI, BELUM TERHUBUNG: belum ada controller untuk /mahasiswa/keranjang.
+     Model yang diharapkan nanti: "keranjang" (List<Buku>). Tanpa atribut itu halaman tampil kosong. -->
+<head th:replace="~{fragments/komponen :: head('Keranjang Peminjaman')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('katalog')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header">
+      <div class="header-search" style="margin-left: 0; max-width: 500px;">
+        <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+        <input type="text" placeholder="Cari judul atau penulis..." data-search-target=".catalog-item-card">
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <section class="card-section">
+      <div class="card-section-header">
+        <h3 class="section-title">Keranjang</h3>
+        <button type="button" class="btn-primary-green" data-belum-aktif title="Fitur belum tersedia">
+          <span>+</span> Ajukan Peminjaman Buku
+        </button>
+      </div>
+
+      <div class="catalog-list">
+        <div class="catalog-item-card" th:each="b : ${keranjang}">
+          <div class="book-card-left">
+            <div th:replace="~{fragments/komponen :: sampul(${b})}"></div>
+            <div class="book-info-texts">
+              <h4 class="book-title" th:text="${b.judul}">Judul Buku</h4>
+              <span class="book-author" th:text="${b.penulis}">Penulis</span>
+            </div>
+          </div>
+          <div class="catalog-actions">
+            <button type="button" class="btn-outline btn-hapus" data-belum-aktif title="Fitur belum tersedia">Keluarkan</button>
+          </div>
+        </div>
+
+        <p class="kosong" th:if="${keranjang == null or keranjang.isEmpty()}">Keranjang masih kosong.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>

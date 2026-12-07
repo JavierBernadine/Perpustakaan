@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Profil Saya')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('profil')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div class="header-left">
+        <h2 class="page-title">Profil Saya</h2>
+        <span class="page-subtitle" th:text="${adalahAdmin} ? 'Akun Admin' : ('NIM ' + ${penggunaLogin.username})">Akun</span>
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <div class="grid-profil">
+
+      <!-- Data diri -->
+      <section class="card-section">
+        <h3 class="section-title" style="margin-bottom: 16px;">Data Diri</h3>
+        <form th:object="${profilForm}" th:action="@{/profil}" method="post">
+          <div class="form-group">
+            <label class="form-label" for="namaLengkap">Nama Lengkap</label>
+            <input type="text" id="namaLengkap" class="form-control" th:field="*{namaLengkap}"
+                   th:classappend="${#fields.hasErrors('namaLengkap')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('namaLengkap')}" th:errors="*{namaLengkap}">Galat</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="noTelepon">Nomor Telepon</label>
+            <input type="text" id="noTelepon" class="form-control" th:field="*{noTelepon}"
+                   th:classappend="${#fields.hasErrors('noTelepon')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('noTelepon')}" th:errors="*{noTelepon}">Galat</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="alamat">Alamat</label>
+            <input type="text" id="alamat" class="form-control" th:field="*{alamat}"
+                   th:classappend="${#fields.hasErrors('alamat')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}">Galat</div>
+          </div>
+          <div class="form-aksi">
+            <button type="submit" class="btn-primary-green">Simpan Profil</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Ganti kata sandi -->
+      <section class="card-section">
+        <h3 class="section-title" style="margin-bottom: 16px;">Ganti Kata Sandi</h3>
+        <form th:object="${passwordForm}" th:action="@{/profil/password}" method="post">
+          <div class="form-group">
+            <label class="form-label" for="passwordLama">Kata Sandi Lama</label>
+            <input type="password" id="passwordLama" class="form-control" th:field="*{passwordLama}" autocomplete="current-password"
+                   th:classappend="${#fields.hasErrors('passwordLama')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('passwordLama')}" th:errors="*{passwordLama}">Galat</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="passwordBaru">Kata Sandi Baru</label>
+            <input type="password" id="passwordBaru" class="form-control" th:field="*{passwordBaru}" autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('passwordBaru')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('passwordBaru')}" th:errors="*{passwordBaru}">Galat</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="konfirmasi">Konfirmasi Kata Sandi Baru</label>
+            <input type="password" id="konfirmasi" class="form-control" th:field="*{konfirmasi}" autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('konfirmasi')} ? 'is-invalid'">
+            <div class="pesan-field" th:if="${#fields.hasErrors('konfirmasi')}" th:errors="*{konfirmasi}">Galat</div>
+          </div>
+          <div class="form-aksi">
+            <button type="submit" class="btn-primary-green">Ubah Kata Sandi</button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
+

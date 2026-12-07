@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Daftar Buku')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('buku')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <h3 class="section-title">Daftar Buku Tersedia</h3>
+          <a th:href="@{/admin/buku/baru}" class="btn-primary-green"><span>+</span> Tambah Buku Baru</a>
+        </div>
+
+        <div class="table-toolbar-right">
+          <!-- Pencarian dikirim ke server (parameter q) -->
+          <form th:action="@{/admin/buku}" method="get" class="header-search cari-toolbar">
+            <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+            <input type="text" name="q" th:value="${q}" placeholder="Cari judul, penulis, atau kategori">
+          </form>
+
+          <!-- Opsi kategori diisi otomatis oleh app.js dari data-kategori pada baris tabel -->
+          <select class="select-filter" data-filter-category="#tabelBuku tbody tr">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table" id="tabelBuku">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Judul Buku</th>
+              <th>Kode Buku</th>
+              <th>Kategori</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b, st : ${daftarBuku}" th:attr="data-kategori=${b.kategori}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <span class="teks-tebal" th:text="${b.judul}">Judul Buku</span>
+                <div class="teks-kecil">Penulis: <span th:text="${b.penulis}">Penulis</span>
+                  &bull; Stok: <span th:text="${b.stok}">0</span> Tersedia</div>
+              </td>
+              <td th:text="${b.kodeBuku}">BK-001</td>
+              <td><span class="pill-kategori" th:text="${b.kategori}">Kategori</span></td>
+              <td>
+                <div class="aksi-tabel">
+                  <a th:href="@{/admin/buku/{id}/ubah(id=${b.id})}" class="btn-outline btn-kecil">Ubah</a>
+                  <form th:action="@{/admin/buku/{id}/hapus(id=${b.id})}" method="post"
+                        data-konfirmasi="Hapus buku ini?">
+                    <button type="submit" class="btn-outline btn-kecil btn-hapus">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${daftarBuku.isEmpty()}">
+              <td colspan="5" class="kosong">Data tidak ditemukan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:replace="~{fragments/komponen :: paginasi}"></div>
+    </section>
+
+    <div style="max-width: 280px;">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Total Buku</span>
+          <div class="stat-val" th:text="${daftarBuku.size()}">0</div>
+          <span class="stat-sub" th:text="${q.isEmpty()} ? 'Buku Terdaftar' : 'Buku Ditemukan'">Buku Terdaftar</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>

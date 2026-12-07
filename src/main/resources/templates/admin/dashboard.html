@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Dashboard Admin')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('dashboard')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header top-header-polos">
+      <div class="header-left">
+        <h2 class="page-title judul-besar">Halo, <span th:text="${penggunaLogin.namaLengkap}">Admin</span> !</h2>
+        <span class="page-subtitle">Hari ini:
+          <span data-jam="panjang" th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}">-</span>
+        </span>
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <!-- Aktifitas Peminjaman Terbaru -->
+    <section class="card-section">
+      <div class="table-toolbar">
+        <h3 class="section-title">Aktifitas Peminjaman Terbaru</h3>
+        <div class="header-search cari-toolbar">
+          <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+          <input type="text" placeholder="Cari...." data-search-target="#tabelTerbaru tbody tr">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table" id="tabelTerbaru">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Jatuh Tempo</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, st : ${ringkasan.terbaru()}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <span class="teks-tebal" th:text="${p.anggota.namaLengkap}">Nama Anggota</span>
+                <div class="teks-kecil">NIM <span th:text="${p.anggota.username}">0000000000</span>
+                  &bull; <span th:text="${p.anggota.programStudi} ?: '-'">Program Studi</span></div>
+              </td>
+              <td th:text="${p.buku.judul}">Judul Buku</td>
+              <td th:classappend="${p.terlambat} ? 'teks-telat'">
+                <span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span>
+              </td>
+              <td><span th:replace="~{fragments/komponen :: badgeStatus(${p.status})}">Status</span></td>
+            </tr>
+            <tr th:if="${ringkasan.terbaru().isEmpty()}">
+              <td colspan="5" class="kosong">Belum ada data peminjaman.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:replace="~{fragments/komponen :: paginasi}"></div>
+    </section>
+
+    <!-- Melewati Jatuh Tempo -->
+    <section class="card-section">
+      <div class="table-toolbar">
+        <h3 class="section-title">Melewati Jatuh Tempo</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="custom-data-table">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Jatuh Tempo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, st : ${ringkasan.terlambat()}">
+              <td th:text="${st.count}">1</td>
+              <td class="teks-tebal" th:text="${p.anggota.namaLengkap}">Nama Anggota</td>
+              <td th:text="${p.buku.judul}">Judul Buku</td>
+              <td class="teks-telat"><span th:replace="~{fragments/komponen :: tgl(${p.tanggalJatuhTempo})}">-</span></td>
+            </tr>
+            <tr th:if="${ringkasan.terlambat().isEmpty()}">
+              <td colspan="4" class="kosong">Tidak ada peminjaman yang terlambat.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kartu statistik -->
+    <div class="stats-row stats-row-4">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Total Buku</span>
+          <div class="stat-val" th:text="${ringkasan.jumlahBuku()}">0</div>
+          <span class="stat-sub">Buku Terdaftar</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Total Anggota</span>
+          <div class="stat-val" th:text="${ringkasan.jumlahAnggota()}">0</div>
+          <span class="stat-sub">Anggota Terdaftar</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Peminjaman Aktif</span>
+          <div class="stat-val" th:text="${ringkasan.peminjamanAktif()}">0</div>
+          <span class="stat-sub">Sedang Dipinjam</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M6 12h.01M18 12h.01"></path>
+          </svg>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Denda Belum Lunas</span>
+          <div class="stat-val" th:text="${ringkasan.dendaBelumLunas()}">0</div>
+          <span class="stat-sub"
+                th:text="'Total Rp ' + ${#numbers.formatDecimal(ringkasan.nominalDendaBelumLunas(), 1, 'POINT', 0, 'COMMA')}">Total Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>

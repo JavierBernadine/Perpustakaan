@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Denda')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('denda')}"></aside>
+
+  <main class="main-wrapper">
+
+    <!-- Header mahasiswa -->
+    <header class="top-header" th:if="${adalahMahasiswa}">
+      <div class="header-search" style="margin-left: 0; max-width: 500px;">
+        <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+        <input type="text" placeholder="Cari judul buku..." data-search-target=".denda-card-box">
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <!-- Header admin -->
+    <header class="top-header top-header-polos" th:unless="${adalahMahasiswa}">
+      <div></div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <!-- ================= TAMPILAN MAHASISWA ================= -->
+    <section class="card-section" th:if="${adalahMahasiswa}"
+             th:with="belum=${daftarDenda.?[status.name() == 'BELUM']}">
+      <div class="card-section-header">
+        <h3 class="section-title">Denda Keterlambatan</h3>
+      </div>
+
+      <div class="catalog-list">
+        <div class="denda-card-box" th:each="d : ${daftarDenda}">
+          <div class="book-card-left">
+            <div th:replace="~{fragments/komponen :: sampul(${d.peminjaman.buku})}"></div>
+            <div class="book-info-texts">
+              <h4 class="book-title" th:text="${d.peminjaman.buku.judul}">Judul Buku</h4>
+              <span class="book-author" th:text="${d.peminjaman.buku.penulis}">Penulis</span>
+              <p class="book-dates">
+                Dipinjam <span th:replace="~{fragments/komponen :: tgl(${d.peminjaman.tanggalPinjam})}">-</span>
+                &nbsp;&bull;&nbsp; Kembali <span th:replace="~{fragments/komponen :: tgl(${d.peminjaman.tanggalJatuhTempo})}">-</span>
+              </p>
+            </div>
+          </div>
+          <div class="denda-card-right">
+            <span class="status-pill pill-pink-rate"
+                  th:text="${d.hariTerlambat gt 0} ? ('Telat ' + ${d.hariTerlambat} + ' hari x Rp' + ${#numbers.formatDecimal(d.nominal / d.hariTerlambat, 1, 'POINT', 0, 'COMMA')}) : 'Denda keterlambatan'">Telat 3 hari x Rp5.000</span>
+            <span class="btn-total-fee-pill"
+                  th:text="'Total Rp' + ${#numbers.formatDecimal(d.nominal, 1, 'POINT', 0, 'COMMA')}">Total Rp15.000</span>
+            <span th:replace="~{fragments/komponen :: badgeDenda(${d.status})}">Status</span>
+          </div>
+        </div>
+
+        <p class="kosong" th:if="${daftarDenda.isEmpty()}">Anda tidak memiliki denda.</p>
+      </div>
+
+      <div class="denda-summary-footer" th:if="${!belum.isEmpty()}">
+        <span class="total-denda-pill"
+              th:text="'TOTAL DENDA : Rp' + ${#numbers.formatDecimal(#aggregates.sum(belum.![nominal]) ?: 0, 1, 'POINT', 0, 'COMMA')}">TOTAL DENDA : Rp0</span>
+        <!-- Pembayaran online belum ada backend: tombol tetap ada tanpa fungsi -->
+        <button type="button" class="btn-pay-denda" data-belum-aktif title="Fitur belum tersedia">Bayar Denda</button>
+      </div>
+      <p class="teks-kecil" style="margin-top: 12px;">
+        Pembayaran denda saat ini dilakukan langsung di perpustakaan dan dicatat oleh Admin.
+      </p>
+    </section>
+
+    <!-- ================= TAMPILAN ADMIN ================= -->
+    <section class="card-section" th:unless="${adalahMahasiswa}">
+      <div class="table-toolbar">
+        <h3 class="section-title">Daftar Denda</h3>
+        <div class="header-search cari-toolbar">
+          <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+          <input type="text" placeholder="Cari anggota atau judul..." data-search-target="#tabelDenda tbody tr">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-data-table" id="tabelDenda">
+          <thead>
+            <tr>
+              <th class="kolom-no">No.</th>
+              <th>Nama Anggota</th>
+              <th>Judul Buku</th>
+              <th>Jatuh Tempo</th>
+              <th>Dikembalikan</th>
+              <th>Hari Telat</th>
+              <th>Nominal</th>
+              <th>Status</th>
+              <th style="text-align: right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="d, st : ${daftarDenda}">
+              <td th:text="${st.count}">1</td>
+              <td>
+                <strong style="color: #0f172a;" th:text="${d.peminjaman.anggota.namaLengkap}">Nama Anggota</strong>
+                <div class="teks-kecil">NIM <span th:text="${d.peminjaman.anggota.username}">0000000000</span></div>
+              </td>
+              <td th:text="${d.peminjaman.buku.judul}">Judul Buku</td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${d.peminjaman.tanggalJatuhTempo})}">-</span></td>
+              <td><span th:replace="~{fragments/komponen :: tgl(${d.peminjaman.tanggalKembali})}">-</span></td>
+              <td th:text="${d.hariTerlambat}">1</td>
+              <td th:text="'Rp ' + ${#numbers.formatDecimal(d.nominal, 1, 'POINT', 0, 'COMMA')}">Rp 5.000</td>
+              <td>
+                <span th:replace="~{fragments/komponen :: badgeDenda(${d.status})}">Status</span>
+                <div class="teks-kecil" th:if="${d.tanggalBayar != null}">
+                  Dibayar <span th:replace="~{fragments/komponen :: tgl(${d.tanggalBayar})}">-</span>
+                </div>
+              </td>
+              <td>
+                <div class="aksi-tabel">
+                  <form th:if="${d.status.name() == 'BELUM'}"
+                        th:action="@{/admin/denda/{id}/bayar(id=${d.id})}" method="post"
+                        data-konfirmasi="Catat denda ini sebagai lunas?">
+                    <button type="submit" class="btn-primary-green btn-kecil">Catat Pembayaran</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <tr th:if="${daftarDenda.isEmpty()}">
+              <td colspan="9" class="kosong">Belum ada data denda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
+

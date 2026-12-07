@@ -1,0 +1,190 @@
+/* ==========================================================================
+   APP.JS - perilaku sisi browser untuk halaman Thymeleaf
+   Letakkan di: src/main/resources/static/js/app.js
+   Tidak memanggil backend; seluruh pengiriman data memakai <form> biasa.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- Toast ---------- */
+  function tampilkanToast(pesan, jenis) {
+    var kotak = document.createElement('div');
+    kotak.className = 'toast-box ' + (jenis || '');
+    kotak.textContent = pesan;
+    document.body.appendChild(kotak);
+    requestAnimationFrame(function () { kotak.classList.add('show'); });
+    setTimeout(function () {
+      kotak.classList.remove('show');
+      setTimeout(function () { kotak.remove(); }, 300);
+    }, 2600);
+  }
+
+  /* ---------- Jam WITA: <span data-jam="pendek|panjang"> ---------- */
+  function formatJam(mode) {
+    var sekarang = new Date();
+    var zona = 'Asia/Makassar';
+    var jam = sekarang.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zona }).replace(':', '.');
+    if (mode === 'panjang') {
+      var tanggalPanjang = sekarang.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: zona });
+      return tanggalPanjang + ', ' + jam.replace('.', ':') + ' WITA';
+    }
+    var tanggal = sekarang.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: zona });
+    return jam + ' WITA ' + tanggal;
+  }
+  function perbaruiJam() {
+    document.querySelectorAll('[data-jam]').forEach(function (el) {
+      el.textContent = formatJam(el.getAttribute('data-jam'));
+    });
+  }
+  perbaruiJam();
+  setInterval(perbaruiJam, 30000);
+
+  /* ---------- Pencarian cepat di halaman: <input data-search-target="selector"> ---------- */
+  document.querySelectorAll('[data-search-target]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var kata = input.value.trim().toLowerCase();
+      document.querySelectorAll(input.getAttribute('data-search-target')).forEach(function (el) {
+        el.style.display = el.textContent.toLowerCase().indexOf(kata) > -1 ? '' : 'none';
+      });
+    });
+  });
+
+  /* ---------- Filter kategori: <select data-filter-category="selector"> ---------- */
+  document.querySelectorAll('[data-filter-category]').forEach(function (pilihan) {
+    var selektor = pilihan.getAttribute('data-filter-category');
+    var baris = document.querySelectorAll(selektor);
+    var daftar = [];
+    baris.forEach(function (el) {
+      var k = el.getAttribute('data-kategori');
+      if (k && daftar.indexOf(k) === -1) { daftar.push(k); }
+    });
+    daftar.sort().forEach(function (k) {
+      var opsi = document.createElement('option');
+      opsi.value = k;
+      opsi.textContent = k;
+      pilihan.appendChild(opsi);
+    });
+    pilihan.addEventListener('change', function () {
+      baris.forEach(function (el) {
+        el.style.display = (!pilihan.value || el.getAttribute('data-kategori') === pilihan.value) ? '' : 'none';
+      });
+    });
+  });
+
+  /* ---------- Kirim otomatis form saat pilihan berubah: <select data-auto-submit> ---------- */
+  document.querySelectorAll('[data-auto-submit]').forEach(function (el) {
+    el.addEventListener('change', function () { if (el.form) { el.form.submit(); } });
+  });
+
+  /* ---------- Konfirmasi sebelum submit: <form data-konfirmasi="Pesan"> ---------- */
+  document.querySelectorAll('form[data-konfirmasi]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      if (!window.confirm(form.getAttribute('data-konfirmasi'))) { e.preventDefault(); }
+    });
+  });
+
+  /* ---------- Tombol yang belum punya backend: <... data-belum-aktif> ----------
+     Hapus blok ini bila tidak ingin menampilkan pemberitahuan apa pun. */
+  document.addEventListener('click', function (e) {
+    var tombol = e.target.closest('[data-belum-aktif]');
+    if (tombol) {
+      e.preventDefault();
+      tampilkanToast('Fitur ini belum tersedia.', 'danger');
+    }
+  });
+
+  /* ---------- Modal: [data-buka-modal="idModal"] dan [data-tutup-modal] ---------- */
+  function bukaModal(id, formTarget) {
+    var modal = document.getElementById(id);
+    if (!modal) { return; }
+    if (formTarget) { modal.setAttribute('data-form-target', formTarget); }
+    modal.classList.add('active');
+  }
+  function tutupModal(modal) { modal.classList.remove('active'); }
+
+  document.addEventListener('click', function (e) {
+    var pembuka = e.target.closest('[data-buka-modal]');
+    if (pembuka) { bukaModal(pembuka.getAttribute('data-buka-modal'), pembuka.getAttribute('data-form')); return; }
+    var penutup = e.target.closest('[data-tutup-modal]');
+    if (penutup) { tutupModal(penutup.closest('.modal-overlay')); return; }
+    if (e.target.classList && e.target.classList.contains('modal-overlay')) { tutupModal(e.target); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(tutupModal);
+    }
+  });
+
+  /* ---------- Pad tanda tangan (modal #modalTandaTangan) ---------- */
+  var kanvas = document.getElementById('kanvasTtd');
+  if (kanvas) {
+    var ctx = kanvas.getContext('2d');
+    var menggambar = false;
+    var adaGoresan = false;
+    var petunjuk = document.getElementById('petunjukTtd');
+
+    function sesuaikanUkuran() {
+      var kotak = kanvas.getBoundingClientRect();
+      if (kotak.width === 0) { return; }
+      kanvas.width = kotak.width;
+      kanvas.height = kotak.height;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+      adaGoresan = false;
+      if (petunjuk) { petunjuk.style.display = ''; }
+    }
+    function posisi(e) {
+      var kotak = kanvas.getBoundingClientRect();
+      var titik = e.touches ? e.touches[0] : e;
+      return { x: titik.clientX - kotak.left, y: titik.clientY - kotak.top };
+    }
+    function mulai(e) {
+      e.preventDefault();
+      menggambar = true;
+      var p = posisi(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function gerak(e) {
+      if (!menggambar) { return; }
+      e.preventDefault();
+      var p = posisi(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      adaGoresan = true;
+      if (petunjuk) { petunjuk.style.display = 'none'; }
+    }
+    function selesai() { menggambar = false; }
+
+    kanvas.addEventListener('mousedown', mulai);
+    kanvas.addEventListener('mousemove', gerak);
+    window.addEventListener('mouseup', selesai);
+    kanvas.addEventListener('touchstart', mulai, { passive: false });
+    kanvas.addEventListener('touchmove', gerak, { passive: false });
+    kanvas.addEventListener('touchend', selesai);
+
+    var modalTtd = document.getElementById('modalTandaTangan');
+    new MutationObserver(function () {
+      if (modalTtd.classList.contains('active')) { sesuaikanUkuran(); }
+    }).observe(modalTtd, { attributes: true, attributeFilter: ['class'] });
+
+    document.getElementById('btnBersihkanTtd').addEventListener('click', sesuaikanUkuran);
+    document.getElementById('btnKonfirmasiTtd').addEventListener('click', function () {
+      if (!adaGoresan) {
+        tampilkanToast('Tanda tangan belum diisi.', 'danger');
+        return;
+      }
+      var form = document.getElementById(modalTtd.getAttribute('data-form-target'));
+      if (form) { form.submit(); }
+    });
+  }
+
+  /* ---------- Pilihan peran di halaman sign up: [data-role] ---------- */
+  document.querySelectorAll('[data-role]').forEach(function (kartu) {
+    kartu.addEventListener('click', function () {
+      document.querySelectorAll('[data-role]').forEach(function (k) { k.classList.remove('selected'); });
+      kartu.classList.add('selected');
+    });
+  });
+})();

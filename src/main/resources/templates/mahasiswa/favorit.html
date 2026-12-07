@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/komponen :: head('Buku Favorit')}"></head>
+<body>
+<div class="app-container">
+
+  <aside th:replace="~{fragments/komponen :: sidebar('favorit')}"></aside>
+
+  <main class="main-wrapper">
+
+    <header class="top-header">
+      <div class="header-search" style="margin-left: 0; max-width: 500px;">
+        <svg th:replace="~{fragments/komponen :: ikonCari}"></svg>
+        <input type="text" placeholder="Cari judul atau penulis..." data-search-target=".catalog-item-card">
+      </div>
+      <div class="header-actions">
+        <th:block th:replace="~{fragments/komponen :: aksiHeader}"></th:block>
+      </div>
+    </header>
+
+    <div th:replace="~{fragments/komponen :: alerts}"></div>
+
+    <section class="card-section">
+      <div class="card-section-header">
+        <h3 class="section-title">Buku Favorit</h3>
+        <a th:href="@{/katalog}" class="link-more">Eksplorasi <span>&rarr;</span></a>
+      </div>
+
+      <div class="catalog-list">
+        <div class="catalog-item-card" th:each="f : ${daftarFavorit}">
+          <div class="book-card-left">
+            <div th:replace="~{fragments/komponen :: sampul(${f.buku})}"></div>
+            <div class="book-info-texts">
+              <h4 class="book-title" th:text="${f.buku.judul}">Judul Buku</h4>
+              <span class="book-author" th:text="${f.buku.penulis}">Penulis</span>
+            </div>
+          </div>
+
+          <div class="catalog-actions">
+            <a th:href="@{/katalog/{id}(id=${f.buku.id})}" class="btn-detail">Detail</a>
+
+            <form th:action="@{/mahasiswa/peminjaman/ajukan}" method="post">
+              <input type="hidden" name="bukuId" th:value="${f.buku.id}">
+              <button type="submit" class="btn-primary-green" th:disabled="${f.buku.stok lt 1}">
+                <span>+</span> Ajukan Peminjaman
+              </button>
+            </form>
+
+            <!-- Hapus dari favorit -->
+            <form th:action="@{/mahasiswa/favorit/{id}/hapus(id=${f.buku.id})}" method="post">
+              <input type="hidden" name="kembali" value="/mahasiswa/favorit">
+              <button type="submit" class="btn-bookmark bookmarked" title="Hapus dari favorit">
+                <svg th:replace="~{fragments/komponen :: ikonBookmark}"></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <p class="kosong" th:if="${daftarFavorit.isEmpty()}">Belum ada buku favorit.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
+</body>
+</html>
