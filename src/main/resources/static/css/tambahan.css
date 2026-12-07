@@ -140,3 +140,8 @@ a.btn-detail, a.btn-primary-green, a.btn-outline, a.btn-danger-pill { display: i
 
 
 .dashboard-grid-2col .book-cards-stack { max-height: 520px; overflow-y: auto; }
+/* ---------- Tombol Keranjang Peminjaman: lebih lega ---------- */
+.btn-cart-nav { padding: 10px 22px; gap: 10px; white-space: nowrap; flex-shrink: 0; }
+.btn-cart-nav svg { flex-shrink: 0; }
+.header-actions { gap: 20px; flex-shrink: 0; }
+.form-katalog { margin-right: 24px; }
