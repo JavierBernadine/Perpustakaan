@@ -19,11 +19,6 @@ public class AuthController {
         return "login";
     }
  
-   @GetMapping("/asd")
-    public String login1() {
-        return "login1";
-    }
-
     @GetMapping("/dashboard")
     public String dashboard(Authentication authentication) {
         return Keamanan.isAdmin(authentication)

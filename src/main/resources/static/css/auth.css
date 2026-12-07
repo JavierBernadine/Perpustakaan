@@ -1,11 +1,4 @@
-/* ==========================================================================
-   AUTHENTICATION & LANDING PAGE CSS STYLESHEET
-   Perpustakaan Universitas - Landing, Login, Forgot Password, Sign Up
-   ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. LANDING PAGE (BERANDA)
-   -------------------------------------------------------------------------- */
 .landing-body {
   margin: 0;
   padding: 0;
@@ -185,16 +178,6 @@
   color: #1e2926;
   margin-bottom: 28px;
   letter-spacing: -0.5px;
-}
-
-.auth-title-with-icon {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 34px;
-  font-weight: 700;
-  color: #1e2926;
-  margin-bottom: 28px;
 }
 
 .auth-title-with-icon img {
