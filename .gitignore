@@ -38,6 +38,3 @@ target/
 vscode/
 application-local.properties
 .env
-
-# Gambar yang diunggah admin
-uploads/
