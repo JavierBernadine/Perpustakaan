@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Berkas Terlalu Besar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container text-center py-5">
+    <h1 class="display-4">413</h1>
+    <p class="lead">Ukuran berkas yang Anda unggah terlalu besar. Gambar maksimal 2 MB.</p>
+    <a class="btn btn-primary" href="javascript:history.back()">Kembali</a>
+    <a class="btn btn-outline-secondary" th:href="@{/dashboard}">Ke Dashboard</a>
+</main>
+<th:block th:replace="~{fragments/layout :: skrip}"></th:block>
+</body>
+</html>

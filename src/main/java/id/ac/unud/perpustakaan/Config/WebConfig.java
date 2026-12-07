@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Menyajikan folder upload di disk sebagai URL /uploads/**. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

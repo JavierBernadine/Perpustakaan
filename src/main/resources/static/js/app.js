@@ -130,6 +130,26 @@
     el.addEventListener('change', function () { if (el.form) { el.form.submit(); } });
   });
 
+  /* ---------- Pratinjau foto: <input type="file" data-pratinjau-foto="#idGambar"> ---------- */
+  document.querySelectorAll('[data-pratinjau-foto]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var berkas = input.files && input.files[0];
+      if (!berkas) { return; }
+      if (berkas.size > 2 * 1024 * 1024) {
+        tampilkanToast('Ukuran gambar maksimal 2 MB.', 'danger');
+        input.value = '';
+        return;
+      }
+      if (berkas.type !== 'image/png' && berkas.type !== 'image/jpeg') {
+        tampilkanToast('Format gambar harus JPG atau PNG.', 'danger');
+        input.value = '';
+        return;
+      }
+      var gambar = document.querySelector(input.getAttribute('data-pratinjau-foto'));
+      if (gambar) { gambar.src = URL.createObjectURL(berkas); }
+    });
+  });
+
   /* ---------- Konfirmasi sebelum submit: <form data-konfirmasi="Pesan"> ---------- */
   document.querySelectorAll('form[data-konfirmasi]').forEach(function (form) {
     form.addEventListener('submit', function (e) {

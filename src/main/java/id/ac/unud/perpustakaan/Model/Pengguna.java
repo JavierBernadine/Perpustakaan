@@ -44,6 +44,10 @@ public class Pengguna {
     @Column(length = 255)
     private String alamat;
 
+    /** URL foto profil (/uploads/profil/...). Null = memakai gambar bawaan. */
+    @Column(name = "foto_profil", length = 255)
+    private String fotoProfil;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private StatusAnggota status = StatusAnggota.AKTIF;
@@ -74,6 +78,9 @@ public class Pengguna {
 
     public String getNoTelepon() { return noTelepon; }
     public void setNoTelepon(String noTelepon) { this.noTelepon = noTelepon; }
+
+    public String getFotoProfil() { return fotoProfil; }
+    public void setFotoProfil(String fotoProfil) { this.fotoProfil = fotoProfil; }
 
     public String getAlamat() { return alamat; }
     public void setAlamat(String alamat) { this.alamat = alamat; }

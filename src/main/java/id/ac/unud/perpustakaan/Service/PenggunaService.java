@@ -132,6 +132,16 @@ public class PenggunaService {
         penggunaRepository.save(p);
     }
  
+    /** Menyimpan URL foto profil baru. Mengembalikan URL lama agar berkasnya dapat dihapus setelah commit. */
+    @Transactional
+    public String ubahFotoProfil(String username, String urlBaru) {
+        Pengguna p = ambilByUsername(username);
+        String lama = p.getFotoProfil();
+        p.setFotoProfil(urlBaru);
+        penggunaRepository.save(p);
+        return lama;
+    }
+
     @Transactional
     public void ubahPassword(String username, PasswordForm form) {
         Pengguna p = ambilByUsername(username);
