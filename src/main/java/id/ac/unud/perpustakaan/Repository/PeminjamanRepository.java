@@ -1,14 +1,15 @@
 package id.ac.unud.perpustakaan.Repository;
  
-import id.ac.unud.perpustakaan.Model.Peminjaman;
-import id.ac.unud.perpustakaan.Model.StatusPeminjaman;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
- 
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import id.ac.unud.perpustakaan.Model.Peminjaman;
+import id.ac.unud.perpustakaan.Model.StatusPeminjaman;
  
 public interface PeminjamanRepository extends JpaRepository<Peminjaman, Long> {
  
@@ -26,6 +27,8 @@ public interface PeminjamanRepository extends JpaRepository<Peminjaman, Long> {
     boolean existsByAnggotaId(Long anggotaId);
  
     List<Peminjaman> findTop5ByOrderByTanggalPengajuanDescIdDesc();
+
+    List<Peminjaman> findTop5ByAnggotaIdOrderByTanggalPengajuanDescIdDesc(Long anggotaId);
  
     List<Peminjaman> findByStatusAndTanggalJatuhTempoBeforeOrderByTanggalJatuhTempoAsc(
             StatusPeminjaman status, LocalDate batas);

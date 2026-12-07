@@ -54,6 +54,64 @@ public class Peminjaman {
                 && LocalDate.now().isAfter(tanggalJatuhTempo);
     }
 
+        // ===== Dipakai kartu "Aktivitas Terbaru" di dashboard mahasiswa =====
+
+    public String getJudulAktivitas() {
+        if (status == StatusPeminjaman.DIAJUKAN) {
+            return "Pengajuan dikirim";
+        } else if (status == StatusPeminjaman.DIPINJAM) {
+            return "Peminjaman berhasil";
+        } else if (status == StatusPeminjaman.DIKEMBALIKAN) {
+            return "Buku dikembalikan";
+        } else if (status == StatusPeminjaman.DITOLAK) {
+            return "Pengajuan ditolak";
+        } else {
+            return "Pengajuan disetujui";
+        }
+    }
+
+    public String getKeteranganAktivitas() {
+        String judul = buku.getJudul();
+        if (status == StatusPeminjaman.DIAJUKAN) {
+            return judul + " • Menunggu persetujuan";
+        } else if (status == StatusPeminjaman.DIPINJAM) {
+            return judul + " telah dipinjam";
+        } else if (status == StatusPeminjaman.DIKEMBALIKAN) {
+            if (tanggalKembali != null && tanggalJatuhTempo != null
+                    && tanggalKembali.isAfter(tanggalJatuhTempo)) {
+                return judul + " • Terlambat";
+            } else {
+                return judul + " • Tepat waktu";
+            }
+        } else if (status == StatusPeminjaman.DITOLAK) {
+            return judul + " tidak disetujui";
+        } else {
+            return judul;
+        }
+    }
+
+    public String getWarnaAktivitas() {
+        if (status == StatusPeminjaman.DIAJUKAN) {
+            return "biru";
+        } else if (status == StatusPeminjaman.DIKEMBALIKAN) {
+            return "ungu";
+        } else if (status == StatusPeminjaman.DITOLAK) {
+            return "merah";
+        } else {
+            return "hijau";
+        }
+    }
+
+    public LocalDate getTanggalAktivitas() {
+        if (status == StatusPeminjaman.DIKEMBALIKAN && tanggalKembali != null) {
+            return tanggalKembali;
+        } else if (status == StatusPeminjaman.DIPINJAM && tanggalPinjam != null) {
+            return tanggalPinjam;
+        } else {
+            return tanggalPengajuan;
+        }
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

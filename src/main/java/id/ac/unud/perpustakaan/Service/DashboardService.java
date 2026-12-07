@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import id.ac.unud.perpustakaan.Exceptions.BisnisException;
+import id.ac.unud.perpustakaan.Model.Buku;
 import id.ac.unud.perpustakaan.Model.Peminjaman;
 import id.ac.unud.perpustakaan.Model.Pengguna;
 import id.ac.unud.perpustakaan.Model.Peran;
@@ -25,7 +26,8 @@ public class DashboardService {
     }
  
     public record RingkasanMahasiswa(List<Peminjaman> aktif, Peminjaman terdekat,
-                                     long pengajuanMenunggu, long totalDenda) {
+                                     long pengajuanMenunggu, long totalDenda,
+                                     List<Buku> rekomendasi, List<Peminjaman> aktivitas) {
     }
  
     private final BukuRepository bukuRepository;
@@ -63,7 +65,11 @@ public class DashboardService {
         long menunggu = peminjamanRepository
                 .countByAnggotaIdAndStatusIn(p.getId(), List.of(StatusPeminjaman.DIAJUKAN));
         long totalDenda = dendaRepository.totalNominalByAnggota(p.getId(), StatusDenda.BELUM);
-        return new RingkasanMahasiswa(aktif, aktif.isEmpty() ? null : aktif.get(0), menunggu, totalDenda);
+        List<Buku> rekomendasi = bukuRepository.findTop5ByStokGreaterThanOrderByJudulAsc(0);
+        List<Peminjaman> aktivitas = peminjamanRepository
+                .findTop5ByAnggotaIdOrderByTanggalPengajuanDescIdDesc(p.getId());
+        return new RingkasanMahasiswa(aktif, aktif.isEmpty() ? null : aktif.get(0),
+                menunggu, totalDenda, rekomendasi, aktivitas);
     }
 }
 
