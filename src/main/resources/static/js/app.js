@@ -107,6 +107,24 @@
     });
   });
 
+  /* ---------- Live search katalog: cari otomatis tanpa menekan Enter ---------- */
+  document.querySelectorAll('.form-katalog input[name="q"]').forEach(function (input) {
+    var timerPencarian;
+    input.addEventListener('input', function () {
+      var form = input.form;
+      if (!form) { return; }
+      window.clearTimeout(timerPencarian);
+      timerPencarian = window.setTimeout(function () {
+        // Kirim pencarian setelah pengguna berhenti mengetik selama 400 ms.
+        if (form.requestSubmit) {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      }, 400);
+    });
+  });
+
   /* ---------- Kirim otomatis form saat pilihan berubah: <select data-auto-submit> ---------- */
   document.querySelectorAll('[data-auto-submit]').forEach(function (el) {
     el.addEventListener('change', function () { if (el.form) { el.form.submit(); } });
