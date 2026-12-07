@@ -1,7 +1,17 @@
 package id.ac.unud.perpustakaan.Model;
 
-import jakarta.persistence.*;
 import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "peminjaman")
@@ -30,6 +40,9 @@ public class Peminjaman {
 
     @Column(name = "tanggal_kembali")
     private LocalDate tanggalKembali;
+
+    @Column(name = "jumlah_perpanjangan")
+    private Integer jumlahPerpanjangan = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
@@ -64,4 +77,7 @@ public class Peminjaman {
 
     public StatusPeminjaman getStatus() { return status; }
     public void setStatus(StatusPeminjaman status) { this.status = status; }
+
+    public int getJumlahPerpanjangan() { return jumlahPerpanjangan == null ? 0 : jumlahPerpanjangan; }
+    public void setJumlahPerpanjangan(int j) { this.jumlahPerpanjangan = j; }
 }

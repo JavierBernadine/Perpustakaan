@@ -187,15 +187,6 @@
   letter-spacing: -0.5px;
 }
 
-.auth-title-with-icon {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 34px;
-  font-weight: 700;
-  color: #1e2926;
-  margin-bottom: 28px;
-}
 
 .auth-title-with-icon img {
   height: 52px;
@@ -297,20 +288,6 @@
   margin: 36px 0 40px 0;
 }
 
-.role-btn-card {
-  background-color: #33414a;
-  color: #ffffff;
-  border-radius: 12px;
-  padding: 30px 20px;
-  text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 3px solid transparent;
-  user-select: none;
-}
-
 .role-btn-card:hover {
   background-color: #27333b;
   transform: translateY(-3px);
@@ -343,7 +320,5 @@
   .signup-form-grid {
     grid-template-columns: 1fr;
   }
-  .role-choice-row {
-    grid-template-columns: 1fr;
-  }
+  
 }

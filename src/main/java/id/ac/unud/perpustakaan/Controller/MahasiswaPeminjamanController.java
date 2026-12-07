@@ -3,6 +3,7 @@ package id.ac.unud.perpustakaan.Controller;
 import java.security.Principal;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,5 +33,15 @@ public class MahasiswaPeminjamanController {
             ra.addFlashAttribute("galat", e.getMessage());
             return "redirect:/katalog/" + bukuId;
         }
+    }
+    @PostMapping("/{id}/perpanjang")
+    public String perpanjang(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+    try {
+        peminjamanService.perpanjang(principal.getName(), id);
+        ra.addFlashAttribute("sukses", "Peminjaman berhasil diperpanjang.");
+    } catch (BisnisException e) {
+        ra.addFlashAttribute("galat", e.getMessage());
+    }
+    return "redirect:/mahasiswa/dashboard";
     }
 }
