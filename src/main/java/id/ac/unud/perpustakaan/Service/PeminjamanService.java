@@ -149,6 +149,27 @@ public class PeminjamanService {
         return null;
     }
 
+    @Transactional
+    public void perpanjang(String username, Long id) {
+    Peminjaman p = ambil(id);
+    if (!p.getAnggota().getUsername().equals(username)) {
+        throw new BisnisException("Peminjaman ini bukan milik Anda.");
+    }
+    if (p.getStatus() != StatusPeminjaman.DIPINJAM) {
+        throw new BisnisException("Hanya buku yang sedang dipinjam yang dapat diperpanjang.");
+    }
+    if (p.isTerlambat()) {
+        throw new BisnisException("Peminjaman sudah terlambat dan tidak dapat diperpanjang.");
+    }
+    if (p.getJumlahPerpanjangan() >= 1) {
+        throw new BisnisException("Peminjaman hanya dapat diperpanjang 1 kali.");
+    }
+    if (dendaRepository.existsByPeminjamanAnggotaIdAndStatus(p.getAnggota().getId(), StatusDenda.BELUM)) {
+        throw new BisnisException("Lunasi denda Anda terlebih dahulu.");
+    }
+    p.setTanggalJatuhTempo(p.getTanggalJatuhTempo().plusDays(aturan.getMasaPinjamHari()));
+    p.setJumlahPerpanjangan(p.getJumlahPerpanjangan() + 1);
+    }
     // ---------- Pencarian data ----------
  
     public Peminjaman ambil(Long id) {
