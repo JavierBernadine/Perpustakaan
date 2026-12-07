@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="id">
-<!-- HALAMAN SIAP PAKAI, BELUM TERHUBUNG: belum ada controller untuk /signup/mahasiswa.
-     Form belum memiliki th:action; tombol Sign Up belum berfungsi. -->
+
 <head th:replace="~{fragments/komponen :: headAuth('Sign Up Mahasiswa')}"></head>
+
 <body class="auth-page">
   <div class="auth-card-container" style="max-width: 960px;">
 
@@ -11,52 +11,57 @@
       <img th:src="@{/img/signup-illustration.png}" alt="Ilustrasi buku" style="height: 54px; object-fit: contain;">
     </div>
 
-    <form id="signupMahasiswaForm">
+    <div class="pesan pesan-galat" th:if="${galat}" th:text="${galat}"></div>
+    <form id="signupMahasiswaForm" th:action="@{/signup/mahasiswa}" method="post">
       <div class="signup-form-grid">
         <div>
           <div class="form-group">
-            <label class="form-label" for="mhsUsername">Username or Email</label>
-            <input type="text" id="mhsUsername" name="username" class="form-control"
-                   placeholder="Masukkan nama pengguna atau alamat email Anda">
+            <label class="form-label" for="mhsNIM">Nomor Induk Mahasiswa</label>
+            <input type="text" id="mhsNIM" name="nim" class="form-control" placeholder="Masukkan jawaban anda"
+              th:value="${f?.nim}" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="mhsPassword">Password</label>
             <input type="password" id="mhsPassword" name="password" class="form-control"
-                   placeholder="Masukkan kata sandi Anda">
+              placeholder="Masukkan kata sandi Anda" minlength="8" required>
           </div>
           <div class="form-group">
             <label class="form-label" for="mhsNama">Nama Lengkap</label>
             <input type="text" id="mhsNama" name="namaLengkap" class="form-control"
-                   placeholder="Masukkan nama lengkap Anda">
+              placeholder="Masukkan nama lengkap Anda" th:value="${f?.namaLengkap}" required>
           </div>
         </div>
 
         <div>
-          <div class="form-group">
-            <label class="form-label" for="mhsNIM">Nomor Induk Mahasiswa</label>
-            <input type="text" id="mhsNIM" name="nim" class="form-control" placeholder="Masukkan jawaban anda">
-          </div>
+          
           <div class="form-group">
             <label class="form-label" for="mhsTelp">Nomor Telepon</label>
-            <input type="tel" id="mhsTelp" name="noTelepon" class="form-control" placeholder="Masukkan nomor Anda">
+            <input type="tel" id="mhsTelp" name="noTelepon" class="form-control" placeholder="Masukkan nomor Anda"
+              th:value="${f?.noTelepon}">
+
           </div>
           <div class="form-group">
             <label class="form-label" for="mhsProdi">Program Studi</label>
-            <input type="text" id="mhsProdi" name="programStudi" class="form-control" placeholder="Masukkan jawaban anda">
+            <input type="text" id="mhsProdi" name="programStudi" class="form-control"
+              placeholder="Masukkan jawaban anda" th:value="${f?.programStudi}" required>
+          </div>
+           <div class="form-group">
+            <label class="form-label" for="mhsAngkatan">Angkatan</label>
+            <input type="number" id="mhsAngkatan" name="angkatan" class="form-control" min="2000" max="2100"
+              placeholder="Contoh: 2023" th:value="${f?.angkatan}" required>
           </div>
         </div>
       </div>
 
-      <button type="button" class="btn-auth-submit" style="margin-top: 14px;"
-              data-belum-aktif title="Fitur belum tersedia">Sign Up</button>
+      <button type="submit" class="btn-auth-submit" style="margin-top: 14px;">Sign Up</button>
 
       <div class="auth-links" style="margin-top: 20px;">
-        <a th:href="@{/login}">Login in?</a>
+        <a th:href="@{/login}">Log in?</a>
       </div>
     </form>
   </div>
 
   <th:block th:replace="~{fragments/komponen :: skrip}"></th:block>
 </body>
-</html>
 
+</html>

@@ -166,4 +166,41 @@ public class PenggunaService {
         p.setPasswordHash(passwordEncoder.encode(passwordBaru));
         penggunaRepository.save(p);
     }
+
+        @Transactional
+    public void daftarMahasiswa(String nim, String nama, String password,
+                                String prodi, Integer angkatan, String telp) {
+        nim = nim == null ? "" : nim.trim();
+        if (!nim.matches("\\d{5,20}")) {
+            throw new BisnisException("NIM harus berupa angka (5-20 digit).");
+        }
+        if (prodi == null || prodi.isBlank()) {
+            throw new BisnisException("Program studi wajib diisi.");
+        }
+        if (angkatan == null || angkatan < 2000 || angkatan > 2100) {
+            throw new BisnisException("Angkatan tidak valid.");
+        }
+        if (nama == null || nama.isBlank() || nama.length() > 100) {
+            throw new BisnisException("Nama lengkap wajib diisi (maks. 100 karakter).");
+        }
+        if (password == null || password.length() < 8 || password.length() > 72) {
+            throw new BisnisException("Password minimal 8 dan maksimal 72 karakter.");
+        }
+        if (telp != null && !telp.matches("^[0-9+\\-\\s]{0,20}$")) {
+            throw new BisnisException("Nomor telepon hanya boleh angka, +, -, dan spasi (maks. 20 karakter).");
+        }
+        if (penggunaRepository.existsByUsername(nim)) {
+            throw new BisnisException("NIM sudah terdaftar.");
+        }
+        Pengguna p = new Pengguna();
+        p.setUsername(nim);
+        p.setPeran(Peran.MAHASISWA);
+        p.setPasswordHash(passwordEncoder.encode(password));
+        p.setNamaLengkap(nama.trim());
+        p.setNoTelepon(telp == null || telp.isBlank() ? null : telp.trim());
+        p.setProgramStudi(prodi.trim());
+        p.setAngkatan(angkatan);
+        p.setStatus(StatusAnggota.AKTIF);
+        penggunaRepository.save(p);
+    }
 }
